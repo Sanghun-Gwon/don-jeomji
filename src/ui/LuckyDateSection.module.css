@@ -1,0 +1,144 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.subtitle {
+  font-size: 12px;
+  color: #6b7280;
+  margin: 0;
+}
+
+.tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.tab {
+  flex: 1;
+  padding: 8px 0;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 8px;
+  background: white;
+  font-size: 13px;
+  font-weight: 500;
+  color: #6b7280;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.tabActive {
+  border-color: #1d4ed8;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 700;
+}
+
+.dateInputs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dateInput {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 14px;
+  min-width: 120px;
+}
+
+.dateSep {
+  color: #6b7280;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.rangeError {
+  width: 100%;
+  font-size: 12px;
+  color: #ef4444;
+  margin: 0;
+}
+
+.dayList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dayRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f9fafb;
+  border-left: 4px solid #e5e7eb;
+}
+
+.score5 { border-left-color: #16a34a; background: #f0fdf4; }
+.score4 { border-left-color: #65a30d; background: #f7fee7; }
+.score3 { border-left-color: #9ca3af; background: #f9fafb; }
+.score2 { border-left-color: #d97706; background: #fffbeb; }
+.score1 { border-left-color: #dc2626; background: #fef2f2; }
+
+.stars {
+  font-size: 11px;
+  letter-spacing: -1px;
+  min-width: 66px;
+  flex-shrink: 0;
+}
+
+.score5 .stars { color: #16a34a; }
+.score4 .stars { color: #65a30d; }
+.score3 .stars { color: #6b7280; }
+.score2 .stars { color: #d97706; }
+.score1 .stars { color: #dc2626; }
+
+.dayInfo {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex: 1;
+}
+
+.weekday {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.dateNum {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.pillarInfo {
+  font-size: 13px;
+  color: #374151;
+  min-width: 58px;
+  flex-shrink: 0;
+}
+
+.elementTag {
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.scoreLabel {
+  font-size: 12px;
+  font-weight: 700;
+  min-width: 28px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.score5 .scoreLabel { color: #16a34a; }
+.score4 .scoreLabel { color: #65a30d; }
+.score3 .scoreLabel { color: #6b7280; }
+.score2 .scoreLabel { color: #d97706; }
+.score1 .scoreLabel { color: #dc2626; }

@@ -2,6 +2,7 @@ import type { AppResult } from '../domain/types'
 import SajuTable from './components/SajuTable'
 import ElementBar from './components/ElementBar'
 import NumberBall from './components/NumberBall'
+import LuckyDateSection from './LuckyDateSection'
 import styles from './ResultView.module.css'
 
 interface Props {
@@ -38,6 +39,11 @@ export default function ResultView({ result, onRedraw, onReset }: Props) {
           <p className={styles.seedNote}>
             같은 사주는 항상 같은 번호 순서로 시작됩니다 (변형 #{Math.floor(lotto.seed % 1000)})
           </p>
+        </section>
+
+        <section className={styles.section}>
+          <h3 className={styles.sectionTitle}>구매 길일 추천</h3>
+          <LuckyDateSection profile={profile} />
         </section>
 
         <section className={styles.section}>
