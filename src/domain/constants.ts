@@ -64,25 +64,40 @@ export const ELEMENT_LABEL: Record<Element, string> = {
   water: '수(水)',
 };
 
-/** 오행 색상 (UI/그룹핑용) */
+/** 오행 한자 */
+export const ELEMENT_HAN: Record<Element, string> = {
+  wood: '木', fire: '火', earth: '土', metal: '金', water: '水',
+};
+
+/** 오행 한글 한 글자 */
+export const ELEMENT_KO: Record<Element, string> = {
+  wood: '목', fire: '화', earth: '토', metal: '금', water: '수',
+};
+
+/** 오행 색상 (디자인 시안 '오행 색과 번호': 비취·루비·호박·백금·사파이어) */
 export const ELEMENT_COLOR: Record<Element, string> = {
-  wood: '#2e8b57',
-  fire: '#e2483d',
-  earth: '#d4a017',
-  metal: '#9aa0a6',
-  water: '#2b6cb0',
+  wood: '#2e7a55',
+  fire: '#b8392b',
+  earth: '#9a6d1c',
+  metal: '#6e6a63',
+  water: '#24466b',
+};
+
+/** 오행 방위 (명당 방향) */
+export const ELEMENT_DIRECTION: Record<Element, string> = {
+  wood: '동쪽', fire: '남쪽', earth: '가까운 곳', metal: '서쪽', water: '북쪽',
 };
 
 /**
  * 로또 번호(1~45) → 오행 매핑.
- * 끝자리(1의 자리) 기준으로 오행에 배정.
+ * 끝자리 기준 하도수(河圖數): 1·6 水, 2·7 火, 3·8 木, 4·9 金, 5·0 土.
  */
 export const LAST_DIGIT_TO_ELEMENT: Record<number, Element> = {
-  1: 'wood', 2: 'wood',
-  3: 'fire', 4: 'fire',
-  5: 'earth', 6: 'earth',
-  7: 'metal', 8: 'metal',
-  9: 'water', 0: 'water',
+  1: 'water', 6: 'water',
+  2: 'fire', 7: 'fire',
+  3: 'wood', 8: 'wood',
+  4: 'metal', 9: 'metal',
+  5: 'earth', 0: 'earth',
 };
 
 /** 번호 → 오행 헬퍼 */

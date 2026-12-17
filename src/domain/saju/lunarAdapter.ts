@@ -31,6 +31,8 @@ interface SsajuResult {
   fiveElements: Record<string, number>; // { '목': 2, '화': 1, ... }
   dayStem: string;
   dayBranch: string;
+  /** 계산에 쓴 양력 날짜 (음력 입력이면 변환된 값) */
+  solar?: { year: number; month: number; day: number };
 }
 
 // ssaju는 ESM/CJS 혼용 패키지일 수 있으므로 동적 import로 처리
@@ -91,7 +93,7 @@ export async function toSajuChart(input: BirthInput): Promise<SajuChart> {
     day: makePillar(pd.day),
     hour: input.hour !== null && pd.hour ? makePillar(pd.hour) : null,
     meta: {
-      solar: { year: input.year, month: input.month, day: input.day },
+      solar: result.solar ?? { year: input.year, month: input.month, day: input.day },
       hasHour: input.hour !== null,
     },
   };
