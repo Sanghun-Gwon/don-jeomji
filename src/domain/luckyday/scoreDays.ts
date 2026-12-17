@@ -18,12 +18,12 @@ export const SCORE_LABEL = ['', '흉', '주의', '보통', '길', '대길'] as c
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'] as const;
 
 // 오행 상생: 木→火→土→金→水→木
-const GENERATES: Record<Element, Element> = {
+export const GENERATES: Record<Element, Element> = {
   wood: 'fire', fire: 'earth', earth: 'metal', metal: 'water', water: 'wood',
 };
 
 // 오행 상극: 木→土, 土→水, 水→火, 火→金, 金→木
-const CONTROLS: Record<Element, Element> = {
+export const CONTROLS: Record<Element, Element> = {
   wood: 'earth', earth: 'water', water: 'fire', fire: 'metal', metal: 'wood',
 };
 
