@@ -1,6 +1,9 @@
 """오프닝 그림의 붓질과 금박을 닮은 엽전, 앱 아이콘, 번호 카드를 만든다.
 
-  python3 design/coin/build.py <무녀 신 원본.png>     (Pillow, numpy 필요. npm install을 먼저 한다)
+  python3 design/coin/build.py <무녀 신 원본.png> [엽전 그림.png]     (Pillow, numpy 필요. npm install을 먼저 한다)
+
+엽전 그림을 주면 직접 그리는 대신 그 그림을 로고, 앱 아이콘, 뿌리는 엽전, 카드 뒷면에 모두 쓴다.
+정면에서 본 엽전 하나가 단색(또는 투명) 배경 가운데에 있고, 구멍에 배경이 비치는 그림이어야 한다.
 """
 import sys
 from pathlib import Path
@@ -108,6 +111,35 @@ def coin(size, letters):
     return np.dstack([np.clip(rgb, 0, 1), alpha])
 
 
+def cut_out(path, size=1200):
+    """엽전 그림에서 배경과 네모 구멍을 지우고 엽전에 꼭 맞게 자른다."""
+    im = Image.open(path).convert("RGBA")
+    a = np.asarray(im, dtype=np.float32) / 255
+    if a[0, 0, 3] > 0.5:  # 불투명한 배경: 네 귀퉁이 색과 다른 곳만 남긴다
+        k = max(8, min(im.size) // 40)
+        bg = np.median(np.concatenate([a[:k, :k], a[:k, -k:], a[-k:, :k], a[-k:, -k:]]).reshape(-1, 4), 0)[:3]
+        solid = smooth(blur(np.abs(a[..., :3] - bg).max(-1), 1), 0.07, 0.16)
+    else:
+        solid = a[..., 3]
+    ys, xs = np.where(solid > 0.5)
+    x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    if not 0.93 < (x1 - x0) / (y1 - y0) < 1.07:
+        raise SystemExit("엽전 둘레를 찾지 못했습니다. 정면에서 본 엽전 하나만 있는 그림인지 확인해 주세요.")
+    h, w = solid.shape
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    cx, cy, R = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0 + y1 - y0) / 4
+    # 구멍은 가운데에서 상하좌우로 나아가 처음 만나는 금속까지로 본다. 안쪽 얼룩은 지우지 않는다.
+    ix, iy = int(cx), int(cy)
+    if solid[iy, ix] > 0.5:
+        raise SystemExit("가운데 네모 구멍에 배경이 비치지 않는 그림입니다.")
+    reach = [np.argmax(v > 0.5) for v in (solid[iy, ix:], solid[iy, ix::-1], solid[iy:, ix], solid[iy::-1, ix])]
+    hole = (x < ix + reach[0]) & (x > ix - reach[1]) & (y < iy + reach[2]) & (y > iy - reach[3])
+    r = np.hypot(x - cx, y - cy)
+    alpha = np.where(hole | (r > R * 0.9), solid, 1) * (1 - smooth(r, R * 1.02, R * 1.03))
+    out = np.dstack([a[..., :3], alpha])[y0:y1, x0:x1]
+    return shrink(out, (size, size))
+
+
 def shrink(a, size):
     """알파를 곱한 채 줄여 테두리가 어두워지지 않게 한다."""
     pre = np.dstack([a[..., :3] * a[..., 3:], a[..., 3]])
@@ -134,8 +166,8 @@ def save(a, path, **kw):
     print(path.relative_to(ROOT), im.size, path.stat().st_size // 1024, "KB")
 
 
-big = coin(1200, True)
-small = coin(800, False)
+big = cut_out(sys.argv[2]) if len(sys.argv) > 2 else coin(1200, True)
+small = big if len(sys.argv) > 2 else coin(800, False)
 WEBP = dict(quality=86, method=6)
 save(shrink(big, (800, 800)), ASSETS / "opening/coin.webp", **WEBP)
 save(shrink(small, (160, 160)), ASSETS / "opening/coin-small.webp", **WEBP)
