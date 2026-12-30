@@ -22,8 +22,15 @@ export function Chip({ text, color, tone }: { text: string; color?: string; tone
 }
 
 export function CardActions({
-  numbers, variation, onOpenAll, onNext, tone,
-}: { numbers: number[]; variation: number; onOpenAll: () => void; onNext: () => void; tone: MethodTone }) {
+  numbers, variation, onOpenAll, onNext, nextText = '다른 조합', busy = false, tone,
+}: {
+  numbers: number[]; variation: number; onNext: () => void; tone: MethodTone;
+  /** 없으면 '모두 열기' 단추를 두지 않는다 */
+  onOpenAll?: () => void;
+  nextText?: string;
+  /** 번호가 나오는 중에는 누를 수 없다 */
+  busy?: boolean;
+}) {
   const t = TONE[tone];
   const text = numbers.join(' ');
   const [copied, setCopied] = useState(false);
@@ -38,15 +45,17 @@ export function CardActions({
   return (
     <>
       <View style={styles.actions}>
-        <Pressable onPress={onOpenAll} accessibilityRole="button" style={[styles.btn, styles.btnGold]}>
-          <Text style={[styles.btnText, { color: t.deep, fontWeight: '700' }]}>모두 열기</Text>
-        </Pressable>
-        <Pressable onPress={onNext} accessibilityRole="button" accessibilityLabel={`다른 조합 보기, 지금 ${variation + 1}번째, 모두 ${MAX_VARIATIONS}개`} style={line}>
-          <Text style={styles.btnText}>다른 조합 ({variation + 1}/{MAX_VARIATIONS})</Text>
+        {onOpenAll && (
+          <Pressable onPress={onOpenAll} accessibilityRole="button" style={[styles.btn, styles.btnGold]}>
+            <Text style={[styles.btnText, { color: t.deep, fontWeight: '700' }]}>모두 열기</Text>
+          </Pressable>
+        )}
+        <Pressable onPress={onNext} disabled={busy} accessibilityRole="button" accessibilityLabel={`${nextText}, 지금 ${variation + 1}번째, 모두 ${MAX_VARIATIONS}개`} style={onOpenAll ? line : [styles.btn, styles.btnGold, busy && styles.btnBusy]}>
+          <Text style={[styles.btnText, !onOpenAll && { color: t.deep, fontWeight: '700' }]}>{nextText} ({variation + 1}/{MAX_VARIATIONS})</Text>
         </Pressable>
       </View>
       <View style={styles.actions}>
-        <Pressable onPress={copyNumbers} accessibilityRole="button" style={line}>
+        <Pressable onPress={copyNumbers} disabled={busy} accessibilityRole="button" style={line}>
           <Text style={styles.btnText}>{copied ? '복사했어요' : '번호 복사'}</Text>
         </Pressable>
         <Pressable
@@ -143,6 +152,7 @@ const styles = StyleSheet.create({
   chipText: { fontFamily: F.body, fontSize: 13, color: C.hanji },
   actions: { flexDirection: 'row', gap: 8, marginTop: 10 },
   btn: { flex: 1, height: 48, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  btnBusy: { opacity: 0.5 },
   btnGold: { backgroundColor: C.gold },
   btnLine: { borderWidth: 1 },
   btnText: { fontFamily: F.body, fontSize: 16, color: C.hanji },

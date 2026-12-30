@@ -1,5 +1,4 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, G, Path, Polyline, Rect } from 'react-native-svg';
 import { currentRound } from '@/domain/weekly/round';
@@ -22,12 +21,9 @@ interface Way {
   side: string;
 }
 
-const READY: Method[] = ['saju', 'star'];
-
 export default function ChooseScreen() {
   const { profile, week, updateWeek } = useStore();
   const { sign, birthday, loading } = useStar();
-  const [note, setNote] = useState('고민되면 엽전이 하나 골라 드려요');
   const round = currentRound().round;
 
   const isOpened = (m: Method) => (week.opened[m] ?? []).some(Boolean);
@@ -54,13 +50,6 @@ export default function ChooseScreen() {
     if (m === 'saju') router.push(profile ? '/saju' : '/input');
     // 별자리는 생일만 있으면 되고, 사주를 이미 넣었으면 묻지 않는다.
     if (m === 'star') router.push(birthday || loading ? '/star' : '/birthday');
-  }
-
-  function toss() {
-    const m = READY[Math.floor(Math.random() * READY.length)];
-    const name = ways.find((w) => w.key === m)!.name;
-    setNote(`엽전이 ${name}를 골랐어요`);
-    go(m);
   }
 
   return (
@@ -111,11 +100,13 @@ export default function ChooseScreen() {
         })}
       </View>
 
-      <Pressable onPress={toss} accessibilityRole="button" style={styles.toss}>
+      <Pressable onPress={() => router.push('/coin')} accessibilityRole="button" style={styles.toss}>
         <Coin size={26} hole={C.deep} ring={false} />
         <Text style={styles.tossText}>운에 맡기기 · 엽전 던지기</Text>
       </Pressable>
-      <Text style={styles.note} accessibilityLiveRegion="polite">{note}</Text>
+      <Text style={styles.note}>
+        {week.coinSeed === undefined ? '생일을 넣지 않아도 바로 번호가 나와요' : '이번 주 엽전 번호를 받았어요 · 눌러서 다시 보기'}
+      </Text>
     </Screen>
   );
 }
