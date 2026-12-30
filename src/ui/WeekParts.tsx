@@ -1,0 +1,174 @@
+import * as Clipboard from 'expo-clipboard';
+import { router } from 'expo-router';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import { SALES_CLOSE_HOUR } from '@/domain/weekly/round';
+import { MAX_VARIATIONS } from '@/domain/weekly/sajuWeekly';
+import { C, F, TONE, type MethodTone } from './theme';
+
+/** 점법 홈(사주, 별자리)이 함께 쓰는 조각. 색만 점법의 톤을 따른다. */
+
+/** 동행복권 모바일 웹. 번호를 넘겨 주는 공개 API가 없어 첫 화면만 연다. */
+const DHLOTTERY_URL = 'https://m.dhlottery.co.kr/';
+
+export function Chip({ text, color, tone }: { text: string; color?: string; tone: MethodTone }) {
+  const t = TONE[tone];
+  return (
+    <View style={[styles.chip, { backgroundColor: t.chip, borderColor: t.chipLine }, color ? { backgroundColor: color, borderColor: 'rgba(255,255,255,0.25)' } : null]}>
+      <Text style={styles.chipText}>{text}</Text>
+    </View>
+  );
+}
+
+export function CardActions({
+  numbers, variation, onOpenAll, onNext, tone,
+}: { numbers: number[]; variation: number; onOpenAll: () => void; onNext: () => void; tone: MethodTone }) {
+  const t = TONE[tone];
+  const text = numbers.join(' ');
+  const [copied, setCopied] = useState(false);
+  useEffect(() => setCopied(false), [text]);
+
+  async function copyNumbers() {
+    await Clipboard.setStringAsync(text);
+    setCopied(true);
+  }
+
+  const line = [styles.btn, styles.btnLine, { borderColor: t.btnLine }];
+  return (
+    <>
+      <View style={styles.actions}>
+        <Pressable onPress={onOpenAll} accessibilityRole="button" style={[styles.btn, styles.btnGold]}>
+          <Text style={[styles.btnText, { color: t.deep, fontWeight: '700' }]}>모두 열기</Text>
+        </Pressable>
+        <Pressable onPress={onNext} accessibilityRole="button" accessibilityLabel={`다른 조합 보기, 지금 ${variation + 1}번째, 모두 ${MAX_VARIATIONS}개`} style={line}>
+          <Text style={styles.btnText}>다른 조합 ({variation + 1}/{MAX_VARIATIONS})</Text>
+        </Pressable>
+      </View>
+      <View style={styles.actions}>
+        <Pressable onPress={copyNumbers} accessibilityRole="button" style={line}>
+          <Text style={styles.btnText}>{copied ? '복사했어요' : '번호 복사'}</Text>
+        </Pressable>
+        <Pressable
+          onPress={() => Linking.openURL(DHLOTTERY_URL)}
+          accessibilityRole="link"
+          accessibilityHint="외부 브라우저에서 동행복권 사이트를 엽니다"
+          style={line}
+        >
+          <Text style={styles.btnText}>동행복권에서 구매 ↗</Text>
+        </Pressable>
+      </View>
+      <Text style={[styles.fixedNote, { color: t.faint }]}>
+        동행복권에서는 번호를 직접 골라 넣어야 하고, 구매 시간과 한도는 동행복권 안내를 따라요.
+      </Text>
+    </>
+  );
+}
+
+export interface StripDay {
+  date: Date;
+  weekday: string;
+  score: number;
+  past: boolean;
+}
+
+export function DayStrip({
+  title, days, best, line, tone,
+}: { title: string; days: StripDay[]; best: Date | null; line: string | null; tone: MethodTone }) {
+  const t = TONE[tone];
+  return (
+    <View style={styles.section}>
+      <View style={styles.sectionHead}>
+        <Text style={styles.h2}>{title}</Text>
+        <Text style={[styles.sectionNote, { color: t.muted }]}>판매 마감 토 {SALES_CLOSE_HOUR}시</Text>
+      </View>
+      <View style={styles.days}>
+        {days.map((day) => {
+          const on = best?.getTime() === day.date.getTime();
+          const ink = on && { color: t.deep };
+          return (
+            <View
+              key={day.date.getTime()}
+              accessibilityLabel={`${day.weekday}요일 ${day.date.getDate()}일, 5점 중 ${day.score}점${day.past ? ', 지난 날' : ''}`}
+              style={[styles.day, { backgroundColor: t.cell, borderColor: t.cellLine }, on && styles.dayBest, day.past && styles.dayPast]}
+            >
+              <Text style={[styles.dayW, ink]}>{day.weekday}</Text>
+              <Text style={[styles.dayD, ink]}>{day.date.getDate()}</Text>
+              <Text style={[styles.dots, ink]}>{'●'.repeat(day.score).padEnd(5, '·')}</Text>
+            </View>
+          );
+        })}
+      </View>
+      {line && <Text style={styles.bestLine}>{line}</Text>}
+    </View>
+  );
+}
+
+export function AutoNote({ tone }: { tone: MethodTone }) {
+  return (
+    <View style={styles.autoBox}>
+      <Text style={[styles.autoText, { color: TONE[tone].muted }]}>
+        점지 번호는 언제 어디서 사도 같아요. 길일과 명당은 자동(랜덤)으로 한 장 더 살 때 기운을 보태는 곳이에요.
+      </Text>
+    </View>
+  );
+}
+
+export function StoreLink({ title, icon, tone }: { title: string; icon: ReactNode; tone: MethodTone }) {
+  const t = TONE[tone];
+  return (
+    <Pressable onPress={() => router.replace('/stores')} accessibilityRole="link" style={[styles.store, { backgroundColor: t.panel }]}>
+      {icon}
+      <View style={{ flex: 1 }}>
+        <Text style={[styles.storeSub, { color: t.muted }]}>자동으로 한 장 더 산다면</Text>
+        <Text style={styles.storeMain}>{title}</Text>
+      </View>
+      <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={C.gold} strokeWidth={2}>
+        <Path d="M9 5l7 7-7 7" />
+      </Svg>
+    </Pressable>
+  );
+}
+
+export function Disclaimer({ tone }: { tone: MethodTone }) {
+  return (
+    <Text style={[styles.disclaimer, { color: TONE[tone].faint }]}>
+      재미로 보는 {tone === 'star' ? '별점' : '운세'}입니다. 당첨 확률을 높이지 않으며, 복권 구매는 만 19세 이상만 할 수 있어요.
+    </Text>
+  );
+}
+
+const styles = StyleSheet.create({
+  chip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, borderWidth: 1 },
+  chipText: { fontFamily: F.body, fontSize: 13, color: C.hanji },
+  actions: { flexDirection: 'row', gap: 8, marginTop: 10 },
+  btn: { flex: 1, height: 48, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  btnGold: { backgroundColor: C.gold },
+  btnLine: { borderWidth: 1 },
+  btnText: { fontFamily: F.body, fontSize: 16, color: C.hanji },
+  fixedNote: { fontFamily: F.body, fontSize: 13, lineHeight: 19, marginTop: 8 },
+  section: { marginTop: 18 },
+  sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  h2: { fontFamily: F.title, fontSize: 20, color: C.cream },
+  sectionNote: { fontFamily: F.body, fontSize: 13 },
+  days: { flexDirection: 'row', gap: 5, marginTop: 10 },
+  day: { flex: 1, borderRadius: 8, paddingTop: 8, paddingBottom: 7, alignItems: 'center', borderWidth: 1 },
+  dayBest: { backgroundColor: C.gold, borderColor: C.gold },
+  dayPast: { opacity: 0.45 },
+  dayW: { fontFamily: F.body, fontSize: 13, color: C.hanji },
+  dayD: { fontFamily: F.title, fontSize: 17, color: C.hanji, marginTop: 2 },
+  dots: { fontSize: 8, color: C.hanji, marginTop: 3, letterSpacing: 0.5 },
+  bestLine: { fontFamily: F.body, fontSize: 14, lineHeight: 21, color: C.hanji, marginTop: 8 },
+  autoBox: {
+    marginTop: 14, padding: 12, borderRadius: 10, borderWidth: 1, borderStyle: 'dashed',
+    borderColor: 'rgba(217,178,95,0.45)',
+  },
+  autoText: { fontFamily: F.body, fontSize: 13, lineHeight: 20 },
+  store: {
+    marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 16,
+    borderRadius: 14, borderWidth: 1, borderColor: 'rgba(217,178,95,0.55)',
+  },
+  storeSub: { fontFamily: F.body, fontSize: 13 },
+  storeMain: { fontFamily: F.title, fontSize: 18, color: C.cream, marginTop: 2 },
+  disclaimer: { fontFamily: F.body, fontSize: 12, lineHeight: 18, marginTop: 16 },
+});

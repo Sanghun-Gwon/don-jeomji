@@ -1,21 +1,30 @@
 import { router, usePathname, type Href } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { C, F } from './theme';
+import { C, F, TONE, type MethodTone } from './theme';
 
-const TABS: { name: string; href: Href }[] = [
-  { name: '점지', href: '/saju' },
-  { name: '명당', href: '/stores' },
-  { name: '기록', href: '/history' },
-  { name: '내 사주', href: '/input' },
-];
+const TABS: Record<MethodTone, { name: string; href: Href }[]> = {
+  saju: [
+    { name: '점지', href: '/saju' },
+    { name: '명당', href: '/stores' },
+    { name: '기록', href: '/history' },
+    { name: '내 사주', href: '/input' },
+  ],
+  star: [
+    { name: '점지', href: '/star' },
+    { name: '명당', href: '/stores' },
+    { name: '기록', href: '/history' },
+    { name: '내 별자리', href: '/birthday' },
+  ],
+};
 
-export function TabBar() {
+/** 보고 있는 점법의 탭. 점지와 마지막 탭이 점법을 따라간다. */
+export function TabBar({ method }: { method: MethodTone }) {
   const insets = useSafeAreaInsets();
   const path = usePathname();
   return (
-    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 12) }]} accessibilityRole="tablist">
-      {TABS.map((t) => {
+    <View style={[styles.bar, { backgroundColor: TONE[method].deep }, { paddingBottom: Math.max(insets.bottom, 12) }]} accessibilityRole="tablist">
+      {TABS[method].map((t) => {
         const on = path === t.href;
         return (
           <Pressable
@@ -26,7 +35,7 @@ export function TabBar() {
             style={styles.tab}
           >
             <View style={[styles.dot, on && { backgroundColor: C.gold }]} />
-            <Text style={[styles.label, { color: on ? C.cream : C.faint }]}>{t.name}</Text>
+            <Text style={[styles.label, { color: on ? C.cream : TONE[method].faint }]}>{t.name}</Text>
           </Pressable>
         );
       })}
@@ -39,7 +48,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingTop: 10,
     paddingHorizontal: 8,
-    backgroundColor: C.night,
     borderTopWidth: 1,
     borderTopColor: 'rgba(217,178,95,0.3)',
   },

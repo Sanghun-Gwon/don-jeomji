@@ -2,12 +2,16 @@ import * as Haptics from 'expo-haptics';
 import { useEffect, useRef } from 'react';
 import { AccessibilityInfo, Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { CoinOutline } from './Coin';
-import { C, F } from './theme';
+import { StarCardArt, StarGlyph } from './StarArt';
+import { C, F, STAR, TONE } from './theme';
 
-/** 번호 카드: 뒷면 엽전 → 눌러서 뒤집으면 한지 부적 (시안 '번호 카드') */
+/**
+ * 번호 카드: 눌러서 뒤집으면 한지 부적 (시안 '번호 카드').
+ * 사주는 뒷면 엽전과 點指 도장, 별자리(star)는 뒷면 별자리와 그 번호를 고른 까닭의 도장.
+ */
 export function NumberCard({
-  n, han, color, open, index, onToggle,
-}: { n: number; han: string; color: string; open: boolean; index: number; onToggle: () => void }) {
+  n, han, color, open, index, onToggle, star = false,
+}: { n: number; han: string; color: string; star?: boolean; open: boolean; index: number; onToggle: () => void }) {
   const flip = useRef(new Animated.Value(open ? 1 : 0)).current;
   const reduce = useRef(false);
 
@@ -32,23 +36,25 @@ export function NumberCard({
     <Pressable
       onPress={press}
       accessibilityRole="button"
-      accessibilityLabel={open ? `${n}번, ${han} 기운` : `${index + 1}번째 카드 열기`}
+      accessibilityLabel={open ? star ? `${n}번, ${STAR_TAG[han] ?? `${han} 기운`}` : `${n}번, ${han} 기운` : `${index + 1}번째 카드 열기`}
       style={styles.wrap}
     >
-      <Animated.View style={[styles.face, styles.back, { transform: [{ perspective: 800 }, { rotateY: back }] }]}>
-        <CoinOutline size={48} />
-        <Text style={styles.backText}>눌러서 열기</Text>
+      <Animated.View style={[styles.face, styles.back, star && { backgroundColor: STAR.cardBack }, { transform: [{ perspective: 800 }, { rotateY: back }] }]}>
+        {star ? <StarCardArt /> : <CoinOutline size={48} />}
+        <Text style={[styles.backText, star && { color: TONE.star.muted }]}>눌러서 열기</Text>
       </Animated.View>
       <Animated.View style={[styles.face, styles.front, { transform: [{ perspective: 800 }, { rotateY: front }] }]}>
-        <View style={styles.frame}>
-          <Text style={[styles.han, { color }]}>{han}</Text>
-          <Text style={styles.num}>{n}</Text>
-          <Text style={styles.stamp}>點指</Text>
+        <View style={[styles.frame, star && { borderColor: STAR.blue }]}>
+          {star ? <StarGlyph /> : <Text style={[styles.han, { color }]}>{han}</Text>}
+          <Text style={[styles.num, star && { color: STAR.ink }]}>{n}</Text>
+          <Text style={[styles.stamp, star && { backgroundColor: color }]}>{star ? han : '點指'}</Text>
         </View>
       </Animated.View>
     </Pressable>
   );
 }
+
+const STAR_TAG: Record<string, string> = { 月: '달 모양의 수', 星: '별의 수' };
 
 const styles = StyleSheet.create({
   wrap: {

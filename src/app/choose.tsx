@@ -5,7 +5,7 @@ import Svg, { Circle, G, Path, Polyline, Rect } from 'react-native-svg';
 import { currentRound } from '@/domain/weekly/round';
 import { ZODIAC_ELEMENT_LABEL } from '@/domain/zodiac/sunSign';
 import { useStore, type Method } from '@/state/store';
-import { useSaju } from '@/state/useSaju';
+import { useStar } from '@/state/useStar';
 import { Coin } from '@/ui/Coin';
 import { Screen } from '@/ui/Screen';
 import { C, F } from '@/ui/theme';
@@ -22,15 +22,15 @@ interface Way {
   side: string;
 }
 
-const READY: Method[] = ['saju'];
+const READY: Method[] = ['saju', 'star'];
 
 export default function ChooseScreen() {
   const { profile, week, updateWeek } = useStore();
-  const { data } = useSaju();
+  const { sign, birthday, loading } = useStar();
   const [note, setNote] = useState('고민되면 엽전이 하나 골라 드려요');
   const round = currentRound().round;
 
-  const sajuOpened = (week.opened.saju ?? []).some(Boolean);
+  const isOpened = (m: Method) => (week.opened[m] ?? []).some(Boolean);
   const ways: Way[] = [
     {
       key: 'saju', name: '사주', tag: '태어난 때의 여덟 글자', desc: '오행과 일진으로 번호와 명당까지', ready: true,
@@ -38,8 +38,8 @@ export default function ChooseScreen() {
     },
     {
       key: 'star', name: '별자리',
-      tag: data ? `${data.sign.name} · ${ZODIAC_ELEMENT_LABEL[data.sign.element]}` : '별자리',
-      desc: '이번 주 별의 흐름과 달 모양으로', ready: false,
+      tag: sign ? `${sign.name} · ${ZODIAC_ELEMENT_LABEL[sign.element]}` : '생일이 가리키는 별',
+      desc: '이번 주 별의 흐름과 달 모양으로', ready: true,
       bg: '#0b1440', fg: C.cream, sub: '#c3cff0', side: 'rgba(255,255,255,0.04)',
     },
     {
@@ -52,12 +52,14 @@ export default function ChooseScreen() {
     updateWeek((w) => ({ ...w, method: m }));
     // 생년월일시는 사주를 처음 고를 때만 받는다.
     if (m === 'saju') router.push(profile ? '/saju' : '/input');
+    // 별자리는 생일만 있으면 되고, 사주를 이미 넣었으면 묻지 않는다.
+    if (m === 'star') router.push(birthday || loading ? '/star' : '/birthday');
   }
 
   function toss() {
     const m = READY[Math.floor(Math.random() * READY.length)];
     const name = ways.find((w) => w.key === m)!.name;
-    setNote(`엽전이 ${name}을(를) 골랐어요`);
+    setNote(`엽전이 ${name}를 골랐어요`);
     go(m);
   }
 
@@ -75,9 +77,10 @@ export default function ChooseScreen() {
         {ways.map((w) => {
           const on = week.method === w.key;
           const status = !w.ready
-            ? w.key === 'star' ? '곧 열려요' : '준비 중'
-            : !profile ? '태어난 때를 알려 주세요'
-            : sajuOpened ? '이번 주 번호 받음' : '아직 안 열어봤어요';
+            ? '준비 중'
+            : w.key === 'saju' && !profile ? '태어난 때를 알려 주세요'
+            : w.key === 'star' && !birthday && !loading ? '생일만 알려 주세요'
+            : isOpened(w.key) ? '이번 주 번호 받음' : '아직 안 열어봤어요';
           return (
             <Pressable
               key={w.key}
