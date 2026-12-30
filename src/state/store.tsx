@@ -70,7 +70,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ready,
       profile: saved.profile,
       week,
-      setProfile: (profile) => persist(() => ({ profile, week: freshWeek(round) })),
+      setProfile: (profile) => persist(() => ({ profile, week: { ...freshWeek(round), method: 'saju' } })),
       clearProfile: () => persist(() => ({ profile: null, week: null })),
       updateWeek: (fn) =>
         persist((s) => ({
