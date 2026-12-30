@@ -4,7 +4,7 @@ import { C } from './theme';
 
 const SMALL = require('../../assets/opening/coin-small.webp');
 
-/** 엽전 로고: 오프닝 그림의 금박을 닮은 엽전 (design/coin/build.py). 작은 크기라 글자는 없다. */
+/** 엽전 로고: 구름과 별자리를 새긴 엽전 (design/coin/build.py). 작은 크기라 글자는 없다. */
 export function Coin({ size = 34 }: { size?: number }) {
   return <Image source={SMALL} style={{ width: size, height: size }} accessible={false} />;
 }

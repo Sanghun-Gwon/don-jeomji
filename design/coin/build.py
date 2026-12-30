@@ -1,10 +1,8 @@
-"""오프닝 그림의 붓질과 금박을 닮은 엽전, 앱 아이콘, 번호 카드를 만든다.
+"""엽전 로고, 앱 아이콘, 번호 카드를 만든다.
 
-  python3 design/coin/build.py <무녀 신 원본.png> [엽전 그림.png]     (Pillow, numpy 필요. npm install을 먼저 한다)
+  python3 design/coin/build.py <무녀 신 원본.png> <엽전 원본.png>     (Pillow, numpy 필요. npm install을 먼저 한다)
 
-엽전 그림을 주면 직접 그리는 대신 그 그림을 로고, 앱 아이콘, 뿌리는 엽전, 카드 뒷면에 모두 쓴다.
-정면에서 본 엽전 하나가 단색(또는 투명) 배경 가운데에 있고, 구멍에 배경이 비치는 그림이어야 한다.
-네 글자는 여기서 새긴다. 그림에 이미 글자가 있으면 끝에 --lettered를 붙인다.
+둘 다 사용자가 만든 그림이다. 엽전 원본은 배경이 투명하고 글자가 없어, 돈·을·점·지는 여기서 새긴다.
 """
 import sys
 from pathlib import Path
@@ -74,90 +72,67 @@ def foil(h, w, seed=1, scale=1.0):
     return (n - 0.5) * 0.75 + smooth(vein, 0.9, 1) * 0.12
 
 
-def coin(size, letters):
-    """왼쪽 위에서 달빛을 받는 엽전. 테두리는 도드라지고 글자는 먹으로 쓴 듯 짙다."""
-    S = size
-    y, x = np.mgrid[0:S, 0:S].astype(np.float32)
-    u, v = (x + 0.5) / S * 200 - 100, (y + 0.5) / S * 200 - 100
-    wob = (noise(S, S, [(S / 7, 1), (S / 22, 0.4)], 5) - 0.5) * (1.5 if letters else 1.2)
-    r = np.hypot(u, v) + wob
-    q = np.maximum(np.abs(u + wob * 0.4), np.abs(v - wob * 0.4))
-    px = 200 / S
-    rim, half, wall = (83, 24, 32) if letters else (72, 26, 37)
-    alpha = (1 - smooth(r, 95 - px, 95 + px)) * smooth(q, half - px, half + px)
-    raised = np.maximum(smooth(r, rim, rim + 3), 1 - smooth(q, wall - 1.5, wall + 1.5))
-    ink = np.zeros((S, S), np.float32)
-    if letters:
-        im = Image.new("L", (S, S))
-        d = ImageDraw.Draw(im)
-        f = ImageFont.truetype(str(FONT), round(S * 0.225))
-        for ch, cx, cy in [("돈", 100, 43), ("을", 157, 100), ("점", 100, 157), ("지", 43, 100)]:
-            d.text((cx * S / 200, cy * S / 200), ch, font=f, fill=255, anchor="mm", stroke_width=max(1, S // 400))
-        ink = np.asarray(im, np.float32) / 255
-    height = blur(raised, S / 200) - smooth(r, 88, 98) * 0.7
-    gy, gx = np.gradient(height)
-    light = (gx + gy) * S / 48
-    tone = 0.55 + foil(S, S, 3, S / 800) + np.clip(light, -0.24, 0.3)
-    tone += (-(u + v) / 200) * 0.2  # 왼쪽 위의 달빛
-    tone += raised * 0.1 - 0.02
-    # 붓으로 두른 짙은 선
-    edge = np.exp(-(((r - rim) / 1.8) ** 2)) + np.exp(-(((q - wall) / 1.8) ** 2)) + smooth(r, 91, 95) + (1 - smooth(q, half, half + 3))
-    tone -= np.clip(edge, 0, 1) * 0.26
-    # 글자 아래쪽 가장자리에만 옅은 빛을 남기고 안은 짙게 채운다.
-    if letters:
-        d = S // 200
-        tone += np.clip(np.roll(ink, (d, d), (0, 1)) - ink, 0, 1) * 0.16
-        tone = tone * (1 - ink) + (0.08 + foil(S, S, 4, S / 800) * 0.25) * ink
-    rgb = ramp(np.clip(tone, 0, 1), GOLD) + grain(S, S)[..., None] * 0.8
-    return np.dstack([np.clip(rgb, 0, 1), alpha])
-
-
 def cut_out(path, size=1200):
-    """엽전 그림에서 배경과 네모 구멍을 지우고 엽전에 꼭 맞게 자른다."""
-    im = Image.open(path).convert("RGBA")
-    a = np.asarray(im, dtype=np.float32) / 255
-    if a[0, 0, 3] > 0.5:  # 불투명한 배경: 네 귀퉁이 색과 다른 곳만 남긴다
-        k = max(8, min(im.size) // 40)
-        bg = np.median(np.concatenate([a[:k, :k], a[:k, -k:], a[-k:, :k], a[-k:, -k:]]).reshape(-1, 4), 0)[:3]
-        solid = smooth(blur(np.abs(a[..., :3] - bg).max(-1), 1), 0.07, 0.16)
-    else:
-        solid = a[..., 3]
-    ys, xs = np.where(solid > 0.5)
-    x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
-    if not 0.93 < (x1 - x0) / (y1 - y0) < 1.07:
-        raise SystemExit("엽전 둘레를 찾지 못했습니다. 정면에서 본 엽전 하나만 있는 그림인지 확인해 주세요.")
-    h, w = solid.shape
-    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
-    cx, cy, R = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0 + y1 - y0) / 4
-    # 구멍은 가운데에서 상하좌우로 나아가 처음 만나는 금속까지로 본다. 안쪽 얼룩은 지우지 않는다.
-    ix, iy = int(cx), int(cy)
-    if solid[iy, ix] > 0.5:
-        raise SystemExit("가운데 네모 구멍에 배경이 비치지 않는 그림입니다.")
-    reach = [np.argmax(v > 0.5) for v in (solid[iy, ix:], solid[iy, ix::-1], solid[iy:, ix], solid[iy::-1, ix])]
-    hole = (x < ix + reach[0]) & (x > ix - reach[1]) & (y < iy + reach[2]) & (y > iy - reach[3])
-    r = np.hypot(x - cx, y - cy)
-    alpha = np.where(hole | (r > R * 0.9), solid, 1) * (1 - smooth(r, R * 1.02, R * 1.03))
-    out = np.dstack([a[..., :3], alpha])[y0:y1, x0:x1]
-    return shrink(out, (size, size)), sum(reach) / 4 / R
+    """엽전을 정원으로 맞추고, 둘레와 네모 구멍을 깨끗한 선으로 다시 딴다(원본 가장자리에는 색 찌꺼기가 있다)."""
+    a = np.asarray(Image.open(path).convert("RGBA"), dtype=np.float32) / 255
+    solid = a[..., 3] > 0.9
+    ys, xs = np.where(solid.sum(1) > 40)[0], np.where(solid.sum(0) > 40)[0]
+    a = a[ys[0] : ys[-1] + 1, xs[0] : xs[-1] + 1]
+    a = shrink(a, (size, size))
+    y, x = np.mgrid[0:size, 0:size].astype(np.float32)
+    c = size / 2
+    outer = 1 - smooth(np.hypot(x - c, y - c), c - 10, c - 8)
+    # 구멍: 가운데에서 상하좌우로 나아가 처음 만나는 금속까지
+    gap = a[..., 3] < 0.5
+    i = size // 2
+    r, l = i + np.argmin(gap[i, i:]), i - np.argmin(gap[i, i::-1])
+    d, u = i + np.argmin(gap[i:, i]), i - np.argmin(gap[i::-1, i])
+    k = 4
+    m = Image.new("L", (size * k, size * k), 255)
+    ImageDraw.Draw(m).rounded_rectangle([(l - 6) * k, (u - 6) * k, (r + 6) * k, (d + 6) * k], 16 * k, fill=0)
+    inner = np.asarray(m.resize((size, size), Image.LANCZOS), np.float32) / 255
+    # 가장자리의 찌꺼기 색은 안쪽 색으로 덮는다.
+    rgb = np.where((a[..., 3:] < 0.98), np.array(color("#7d5524")[0]), a[..., :3])
+    return np.dstack([rgb, outer * inner])
 
 
-def engrave(a, hole):
-    """구멍과 테두리 사이 네 자리에 돈·을·점·지를 먹빛으로 새긴다. hole은 반지름에 대한 구멍 반쪽의 비율."""
+# 엽전 원본 테두리의 금색
+RIM = [(0, "#2e1806"), (0.25, "#7a4a12"), (0.5, "#bd8126"), (0.72, "#e6b24a"), (0.88, "#fbdc83"), (1, "#fff3c0")]
+
+# 글자 자리 (반지름 1 기준): 구름과 별자리를 피한 빈 곳
+SPOTS = [("돈", 0, -0.545), ("을", 0.52, 0), ("점", 0, 0.555), ("지", -0.52, 0)]
+
+
+def engrave(a, em=0.355):
+    """테두리와 같은 금빛으로 도드라진 돈·을·점·지"""
     S = a.shape[0]
-    room = 0.86 - hole  # 바깥 테두리를 뺀 빈자리
-    at = (hole + room * 0.53) * S / 2
     im = Image.new("L", (S, S))
     d = ImageDraw.Draw(im)
-    f = ImageFont.truetype(str(FONT), round(min(room * 0.72, 0.46) * S / 2))
-    for ch, dx, dy in [("돈", 0, -1), ("을", 1, 0), ("점", 0, 1), ("지", -1, 0)]:
-        d.text((S / 2 + dx * at, S / 2 + dy * at), ch, font=f, fill=255, anchor="mm", stroke_width=S // 400)
+    f = ImageFont.truetype(str(FONT), round(em * S / 2))
+    for ch, dx, dy in SPOTS:
+        d.text((S / 2 * (1 + dx), S / 2 * (1 + dy)), ch, font=f, fill=255, anchor="mm", stroke_width=S // 260)
     ink = np.asarray(im, np.float32) / 255
-    o = S // 200
-    lit = np.clip(np.roll(ink, (o, o), (0, 1)) - ink, 0, 1)[..., None]
+    gy, gx = np.gradient(blur(ink, S / 480))
+    rough = noise(S, S, [(4, 1), (2, 0.6)], 12) - 0.5
+    tone = 0.76 + foil(S, S, 4, S / 1600) * 0.9 + rough * 0.28 + np.clip((gx + gy) * S / 260, -0.3, 0.2)
+    shade = np.clip(blur(ink, S / 90) * 1.7, 0, 1)[..., None] * 0.8  # 글자 둘레를 가라앉혀 또렷하게
+    rgb = a[..., :3] * (1 - shade) + color("#1d130c")[0] * shade
     ink = ink[..., None]
-    dark = a[..., :3] * 0.22 + color("#3b2119")[0] * 0.55
-    rgb = np.clip(a[..., :3] + lit * 0.14, 0, 1) * (1 - ink) + dark * ink
-    return np.dstack([rgb, a[..., 3]])
+    rgb = rgb * (1 - ink) + ramp(np.clip(tone, 0, 1), RIM) * ink
+    return np.dstack([np.clip(rgb, 0, 1), a[..., 3]])
+
+
+def simple(a):
+    """머리글처럼 아주 작게 쓸 때: 무늬를 누그러뜨리고 테두리를 두껍게"""
+    S = a.shape[0]
+    y, x = np.mgrid[0:S, 0:S].astype(np.float32)
+    r = np.hypot(x - S / 2, y - S / 2) / (S / 2)
+    q = np.maximum(np.abs(x - S / 2), np.abs(y - S / 2)) / (S / 2)
+    face = smooth(q, 0.36, 0.38) * (1 - smooth(r, 0.77, 0.79))
+    dark = color("#2c2030")[0] + (a[..., :3] - 0.3) * 0.6
+    rgb = a[..., :3] * (1 - face[..., None]) + dark * face[..., None]
+    rgb = rgb + (1 - face[..., None]) * np.array([0.1, 0.07, 0.03], np.float32)
+    return np.dstack([np.clip(rgb, 0, 1), a[..., 3]])
 
 
 def shrink(a, size):
@@ -186,11 +161,9 @@ def save(a, path, **kw):
     print(path.relative_to(ROOT), im.size, path.stat().st_size // 1024, "KB")
 
 
-if len(sys.argv) > 2:
-    small, hole = cut_out(sys.argv[2])
-    big = small if "--lettered" in sys.argv else engrave(small, hole)
-else:
-    big, small = coin(1200, True), coin(800, False)
+blank = cut_out(sys.argv[2])
+big = engrave(blank)
+small = simple(blank)
 WEBP = dict(quality=86, method=6)
 save(shrink(big, (800, 800)), ASSETS / "opening/coin.webp", **WEBP)
 save(shrink(small, (160, 160)), ASSETS / "opening/coin-small.webp", **WEBP)

@@ -3,7 +3,6 @@ import { Animated, Image, StyleSheet, View } from 'react-native';
 import { coinTracks, STEPS, type Pt } from './coinTracks';
 
 const COIN = require('../../assets/opening/coin.webp');
-const SMALL = require('../../assets/opening/coin-small.webp');
 const GLOW = require('../../assets/opening/glow.webp');
 
 /** 던진 엽전들. t가 0이면 한 줌으로 모여 있고 1이면 다 흩어졌다. 카드 위를 날아다니므로 카드보다 나중에 그린다. */
@@ -15,7 +14,6 @@ export function CoinScatter({ t, width, height, cards, cardSize }: { t: Animated
         const deg = (v: number[]) => at(v.map((d) => `${d}deg`));
         return {
           size: c.size,
-          card: c.card,
           style: {
             left: -c.size / 2, top: -c.size / 2, width: c.size, height: c.size,
             opacity: at(c.opacity),
@@ -31,7 +29,7 @@ export function CoinScatter({ t, width, height, cards, cardSize }: { t: Animated
       <Animated.Image source={GLOW} resizeMode="stretch" style={[styles.glow, { left: width / 2 - 170, top: height * 0.6 - 130, opacity: flash }]} />
       {coins.map((c, i) => (
         <Animated.View key={i} style={[styles.coin, c.style]}>
-          <Image source={c.card === null ? COIN : SMALL} style={styles.fill} accessible={false} />
+          <Image source={COIN} style={styles.fill} accessible={false} />
         </Animated.View>
       ))}
     </View>
