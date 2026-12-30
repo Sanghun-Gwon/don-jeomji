@@ -11,6 +11,7 @@ import { useStore } from '@/state/store';
 import { useSaju } from '@/state/useSaju';
 import { Coin } from '@/ui/Coin';
 import { NumberCard } from '@/ui/NumberCard';
+import { Paper } from '@/ui/Paper';
 import { Screen } from '@/ui/Screen';
 import { TabBar } from '@/ui/TabBar';
 import { C, F } from '@/ui/theme';
@@ -109,14 +110,14 @@ export default function SajuHome() {
             onNext={nextCombo}
           />
 
-          <View style={styles.reading}>
+          <Paper style={styles.reading}>
             <View style={styles.seal}>
               <Text style={styles.sealText}>{result.seal.slice(0, 2) + '\n' + result.seal.slice(2)}</Text>
             </View>
             <Text style={styles.readingLabel}>이번 주 점괘</Text>
             <Text style={styles.headline}>{result.headline}</Text>
             <Text style={styles.body}>{result.body}</Text>
-          </View>
+          </Paper>
 
           <DayStrip
             tone="saju"

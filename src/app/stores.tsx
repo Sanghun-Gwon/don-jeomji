@@ -11,6 +11,7 @@ import { useSaju } from '@/state/useSaju';
 import { useMethod, useStar } from '@/state/useStar';
 import { useStoreFinder } from '@/state/useStoreFinder';
 import { Compass } from '@/ui/Compass';
+import { Paper } from '@/ui/Paper';
 import { Screen } from '@/ui/Screen';
 import { StoreSection, WherePanel } from '@/ui/StoreList';
 import { TabBar } from '@/ui/TabBar';
@@ -113,19 +114,19 @@ function Found({
       </View>
 
       {empty || finder.loadFailed ? (
-        <View style={styles.box}>
+        <Paper style={styles.box}>
           <Text style={styles.boxTitle}>{empty ? '판매점 목록을 준비하고 있어요' : '판매점 목록을 읽지 못했어요'}</Text>
           <Text style={styles.boxBody}>{empty ? `곧 ${direction} 판매점을 여기에서 보여 드릴게요.` : '앱을 닫았다가 다시 열어 주세요.'}</Text>
-        </View>
+        </Paper>
       ) : (
         data && <WherePanel finder={finder} tone={tone} />
       )}
 
       {mode && found.length === 0 && (
-        <View style={styles.box}>
+        <Paper style={styles.box}>
           <Text style={styles.boxTitle}>가까운 판매점이 없어요</Text>
           <Text style={styles.boxBody}>30km 안에 등록된 판매점이 없어요. 지역을 골라 찾아보세요.</Text>
-        </View>
+        </Paper>
       )}
       {mode && found.length > 0 && lucky.length === 0 && (
         <Text style={[styles.lead, { color: t.muted }]}>{direction}에는 판매점이 없어서 다른 방향의 판매점을 보여 드려요.</Text>

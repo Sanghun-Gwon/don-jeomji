@@ -1,13 +1,13 @@
-import Svg, { Circle, Rect } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { C } from './theme';
 
-/** 엽전 로고: 둥근 하늘, 네모난 땅 */
-export function Coin({ size = 34, hole = C.yeonji, ring = true }: { size?: number; hole?: string; ring?: boolean }) {
+/** 엽전 로고: 둥근 하늘, 네모난 땅. 구멍으로 배경이 비친다 */
+export function Coin({ size = 34, ring = true }: { size?: number; ring?: boolean }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 40 40" accessible={false}>
-      <Circle cx={20} cy={20} r={18} fill={C.gold} />
+      <Path d="M20 2a18 18 0 1 0 0 36a18 18 0 1 0 0-36zM14 14h12v12h-12z" fill={C.gold} fillRule="evenodd" />
       {ring && <Circle cx={20} cy={20} r={14.5} fill="none" stroke={C.goldDark} strokeWidth={1.2} />}
-      <Rect x={14} y={14} width={12} height={12} fill={hole} stroke={ring ? C.goldDark : undefined} strokeWidth={ring ? 1.2 : 0} />
+      {ring && <Rect x={14} y={14} width={12} height={12} fill="none" stroke={C.goldDark} strokeWidth={1.2} />}
     </Svg>
   );
 }

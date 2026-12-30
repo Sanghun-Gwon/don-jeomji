@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { distanceText, naverMapUrls, type FoundStore, type LottoStore, type Region } from '@/domain/stores/stores';
 import type { StoreFinder } from '@/state/useStoreFinder';
+import { Paper } from './Paper';
 import { C, F, TONE, type MethodTone } from './theme';
 
 async function openNaverMap(store: LottoStore) {
@@ -48,7 +49,7 @@ export function StoreSection({
 
 function StoreCard({ store: s, tag, tagColor, showDistance }: { store: FoundStore; tag: string | null; tagColor: string; showDistance: boolean }) {
   return (
-    <View style={[styles.card, tag ? styles.cardLucky : null]}>
+    <Paper dim={tag ? 1 : 0.75} style={[styles.card, tag ? styles.cardLucky : null]}>
       <View style={styles.cardTop}>
         <View style={{ flex: 1 }}>
           {tag && <Text style={[styles.tag, { color: tagColor }]}>{tag}</Text>}
@@ -67,7 +68,7 @@ function StoreCard({ store: s, tag, tagColor, showDistance }: { store: FoundStor
           <Text style={styles.mapText}>네이버지도로 보기</Text>
         </Pressable>
       </View>
-    </View>
+    </Paper>
   );
 }
 
