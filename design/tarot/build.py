@@ -111,6 +111,31 @@ if "back" not in art:
     im.alpha_composite(coin, ((W - 290) // 2, (H - 290) // 2))
     save(im.convert("RGB"), "back")
 
+
+def mat(w=880, h=968):
+    """카드를 까는 판: 연지빛 벨벳에 금실 테두리와 달 고리"""
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    rng = np.random.default_rng(11)
+    n = np.zeros((h, w), np.float32)
+    for cell, amp in [(240, 0.45), (90, 0.3), (30, 0.1), (3, 0.1), (1.5, 0.08)]:
+        a = Image.fromarray(rng.random((int(h / cell) + 3, int(w / cell) + 3)).astype(np.float32))
+        n += amp * np.asarray(a.resize((w, h), Image.BICUBIC))
+    n -= n.mean()
+    d = np.hypot((xx - w / 2) / w, (yy - h / 2) / h)
+    a = np.array([0.36, 0.1, 0.19]) * (1.12 - 1.0 * d[..., None]) * (1 + n[..., None] * 1.1)
+    edge = np.minimum(np.minimum(xx, w - 1 - xx), np.minimum(yy, h - 1 - yy))
+    r = np.hypot(xx - w / 2, yy - h / 2)
+    ang = np.arctan2(yy - h / 2, xx - w / 2)
+    thread = lambda v, at, s: np.exp(-(((v - at) / s) ** 2))
+    k = np.maximum(thread(edge, 13, 2.6), thread(edge, 24, 1.1) * 0.8)
+    rays = smooth(np.cos(ang * 22), 0.93, 1) * smooth(r, 292, 300) * (1 - smooth(r, 338, 350))
+    k = np.maximum(k, 0.6 * np.clip(thread(r, 280, 2) + thread(r, 362, 1.4) + rays, 0, 1))
+    k = np.clip(k * (0.85 + n * 1.6), 0, 1)[..., None]
+    return to_image(a * (1 - k) + np.array([0.85, 0.68, 0.42]) * k)
+
+
+save(mat(), "mat")
+
 ids = sorted(int(k) for k in art if k != "back")
 blank = "require('../../assets/tarot/blank.webp')" if len(ids) < 22 else "null"
 lines = "\n".join(f"  {i}: require('../../assets/tarot/{i:02}.webp')," for i in ids)

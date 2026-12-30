@@ -3,10 +3,9 @@ import { useCallback, useMemo, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { ELEMENT_COLOR, ELEMENT_HAN, numberToElement } from '@/domain/constants';
 import { roman, SPOTS } from '@/domain/tarot/cards';
-import { newCoinSeed } from '@/domain/weekly/coinWeekly';
 import { currentRound } from '@/domain/weekly/round';
 import { MAX_VARIATIONS } from '@/domain/weekly/sajuWeekly';
-import { isTarotPicks, shuffledDeck, tarotWeekly, type TarotWeekly } from '@/domain/weekly/tarotWeekly';
+import { isTarotPicks, tarotWeekly, type TarotWeekly } from '@/domain/weekly/tarotWeekly';
 import { useStore } from '@/state/store';
 import { Coin } from '@/ui/Coin';
 import { NumberCard } from '@/ui/NumberCard';
@@ -24,7 +23,6 @@ const CLOSED = [false, false, false, false, false, false];
 export default function TarotHome() {
   const { week, updateWeek } = useStore();
   const info = useMemo(() => currentRound(), []);
-  const [deck] = useState(() => shuffledDeck(newCoinSeed()));
   // 방금 골랐을 때만 카드가 차례로 뒤집힌다.
   const [fresh, setFresh] = useState(false);
   const variation = week.variation.tarot ?? 0;
@@ -121,10 +119,9 @@ export default function TarotHome() {
         </>
       ) : (
         <>
-          <Text style={styles.h1} accessibilityRole="header">끌리는 카드{'\n'}석 장을 고르세요</Text>
-          <Text style={styles.lead}>고른 순서대로 지난 흐름, 지금, 이번 주를 뜻해요. 펼친 카드는 추첨일까지 바뀌지 않아요.</Text>
+          <Text style={styles.h1} accessibilityRole="header">카드를 섞고{'\n'}석 장을 고르세요</Text>
+          <Text style={styles.lead}>펼친 카드는 추첨일까지 바뀌지 않아요.</Text>
           <TarotSpread
-            deck={deck}
             onDone={(tarot) => {
               setFresh(true);
               updateWeek((w) => ({ ...w, method: 'tarot', tarot }));
