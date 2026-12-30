@@ -15,7 +15,7 @@ const TONES: Record<Tone, [string, string, string]> = {
 export function Backdrop({ tone = 'yeonji' }: { tone?: Tone }) {
   const [a, b, c] = TONES[tone];
   return (
-    <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none" viewBox="0 0 100 100" accessible={false}>
+    <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} preserveAspectRatio="none" viewBox="0 0 100 100" accessible={false}>
       <Defs>
         <RadialGradient id="g" cx="50" cy="-10" r="120" gradientUnits="userSpaceOnUse">
           <Stop offset="0" stopColor={a} />
