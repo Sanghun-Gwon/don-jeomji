@@ -3,6 +3,7 @@ export const C = {
   yeonji: '#5c0f1f', // 연지 · 바탕
   night: '#3e0914', // 검붉은 밤 · 깊은 면
   deep: '#2a0a12',
+  sky: '#232a52', // 오프닝 밤하늘 · 시작 화면 바탕
   glow: '#8a1a2c',
   hanji: '#f2e6cc', // 한지 · 카드, 글자
   hanjiLight: '#f7eedb',

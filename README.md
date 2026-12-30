@@ -18,6 +18,7 @@ npm run typecheck
 
 - `src/app/` 화면 (Expo Router): `choose` 점법 고르기(홈) → `input` 생년월일시(사주를 처음 고를 때만) → `saju` 이번 주 번호, `stores` 명당, `history` 기록
 - `src/domain/` 순수 TS 로직: 사주(ssaju), 오행, 회차, 주간 번호, 길일, 별자리
+- `src/ui/Opening.tsx` 앱을 열 때 나오는 오프닝 (배치는 `openingLayout.ts`, 엽전 로고와 아이콘 원본은 `design/opening/`)
 - `src/ui/` 점지당 테마 컴포넌트, `src/state/` 기기 저장(AsyncStorage)
 
 ## 번호 규칙
