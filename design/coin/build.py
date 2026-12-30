@@ -4,6 +4,7 @@
 
 엽전 그림을 주면 직접 그리는 대신 그 그림을 로고, 앱 아이콘, 뿌리는 엽전, 카드 뒷면에 모두 쓴다.
 정면에서 본 엽전 하나가 단색(또는 투명) 배경 가운데에 있고, 구멍에 배경이 비치는 그림이어야 한다.
+네 글자는 여기서 새긴다. 그림에 이미 글자가 있으면 끝에 --lettered를 붙인다.
 """
 import sys
 from pathlib import Path
@@ -137,7 +138,26 @@ def cut_out(path, size=1200):
     r = np.hypot(x - cx, y - cy)
     alpha = np.where(hole | (r > R * 0.9), solid, 1) * (1 - smooth(r, R * 1.02, R * 1.03))
     out = np.dstack([a[..., :3], alpha])[y0:y1, x0:x1]
-    return shrink(out, (size, size))
+    return shrink(out, (size, size)), sum(reach) / 4 / R
+
+
+def engrave(a, hole):
+    """구멍과 테두리 사이 네 자리에 돈·을·점·지를 먹빛으로 새긴다. hole은 반지름에 대한 구멍 반쪽의 비율."""
+    S = a.shape[0]
+    room = 0.86 - hole  # 바깥 테두리를 뺀 빈자리
+    at = (hole + room * 0.53) * S / 2
+    im = Image.new("L", (S, S))
+    d = ImageDraw.Draw(im)
+    f = ImageFont.truetype(str(FONT), round(min(room * 0.72, 0.46) * S / 2))
+    for ch, dx, dy in [("돈", 0, -1), ("을", 1, 0), ("점", 0, 1), ("지", -1, 0)]:
+        d.text((S / 2 + dx * at, S / 2 + dy * at), ch, font=f, fill=255, anchor="mm", stroke_width=S // 400)
+    ink = np.asarray(im, np.float32) / 255
+    o = S // 200
+    lit = np.clip(np.roll(ink, (o, o), (0, 1)) - ink, 0, 1)[..., None]
+    ink = ink[..., None]
+    dark = a[..., :3] * 0.22 + color("#3b2119")[0] * 0.55
+    rgb = np.clip(a[..., :3] + lit * 0.14, 0, 1) * (1 - ink) + dark * ink
+    return np.dstack([rgb, a[..., 3]])
 
 
 def shrink(a, size):
@@ -166,8 +186,11 @@ def save(a, path, **kw):
     print(path.relative_to(ROOT), im.size, path.stat().st_size // 1024, "KB")
 
 
-big = cut_out(sys.argv[2]) if len(sys.argv) > 2 else coin(1200, True)
-small = big if len(sys.argv) > 2 else coin(800, False)
+if len(sys.argv) > 2:
+    small, hole = cut_out(sys.argv[2])
+    big = small if "--lettered" in sys.argv else engrave(small, hole)
+else:
+    big, small = coin(1200, True), coin(800, False)
 WEBP = dict(quality=86, method=6)
 save(shrink(big, (800, 800)), ASSETS / "opening/coin.webp", **WEBP)
 save(shrink(small, (160, 160)), ASSETS / "opening/coin-small.webp", **WEBP)
