@@ -52,21 +52,29 @@ export default function InputScreen() {
     }
     setError(null);
     setProfile(input);
-    router.replace('/choose');
+    router.dismissTo('/saju');
   }
 
   const sijinNote = t === UNKNOWN ? '시간을 몰라도 괜찮아요' : `${SIJIN[t][0]}시 · ${SIJIN[t][1]}`;
 
   return (
     <Screen>
-      <View style={styles.brandRow}>
+      <Pressable
+        onPress={() => router.dismissTo('/choose')}
+        accessibilityRole="button"
+        accessibilityLabel="홈으로 돌아가기"
+        style={styles.brandRow}
+      >
+        <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={C.muted} strokeWidth={2}>
+          <Path d="M15 5l-7 7 7 7" />
+        </Svg>
         <Coin size={22} ring={false} />
         <Text style={styles.brand}>돈을점지</Text>
-      </View>
+      </Pressable>
       <Text style={styles.h1} accessibilityRole="header">
         태어난 때를 알려주시면{'\n'}돈길을 점지해 드립니다
       </Text>
-      <Text style={styles.lead}>사주 여덟 글자와 별자리를 함께 봅니다.</Text>
+      <Text style={styles.lead}>사주는 태어난 때의 여덟 글자로 봐서 생년월일시가 필요해요.</Text>
 
       <View style={styles.form}>
         <View style={styles.segment} accessibilityRole="radiogroup" accessibilityLabel="달력">
@@ -167,9 +175,9 @@ function Field({
 }
 
 const styles = StyleSheet.create({
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 30 },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 18, minHeight: 44, alignSelf: 'flex-start' },
   brand: { fontFamily: F.body, fontSize: 14, color: C.muted },
-  h1: { fontFamily: F.title, fontSize: 32, lineHeight: 38, color: C.cream, marginTop: 18 },
+  h1: { fontFamily: F.title, fontSize: 32, lineHeight: 38, color: C.cream, marginTop: 6 },
   lead: { fontFamily: F.body, fontSize: 15, lineHeight: 22, color: C.muted, marginTop: 10 },
   form: { marginTop: 20, backgroundColor: C.hanji, borderRadius: 16, padding: 16, paddingVertical: 18, gap: 16 },
   segment: { flexDirection: 'row', backgroundColor: '#e3d2ad', borderRadius: 10, padding: 4 },

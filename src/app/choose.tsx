@@ -25,7 +25,7 @@ interface Way {
 const READY: Method[] = ['saju'];
 
 export default function ChooseScreen() {
-  const { week, updateWeek } = useStore();
+  const { profile, week, updateWeek } = useStore();
   const { data } = useSaju();
   const [note, setNote] = useState('고민되면 엽전이 하나 골라 드려요');
   const round = currentRound().round;
@@ -50,7 +50,8 @@ export default function ChooseScreen() {
 
   function go(m: Method) {
     updateWeek((w) => ({ ...w, method: m }));
-    if (m === 'saju') router.push('/saju');
+    // 생년월일시는 사주를 처음 고를 때만 받는다.
+    if (m === 'saju') router.push(profile ? '/saju' : '/input');
   }
 
   function toss() {
@@ -75,7 +76,8 @@ export default function ChooseScreen() {
           const on = week.method === w.key;
           const status = !w.ready
             ? w.key === 'star' ? '곧 열려요' : '준비 중'
-            : w.key === 'saju' && sajuOpened ? '이번 주 번호 받음' : '아직 안 열어봤어요';
+            : !profile ? '태어난 때를 알려 주세요'
+            : sajuOpened ? '이번 주 번호 받음' : '아직 안 열어봤어요';
           return (
             <Pressable
               key={w.key}

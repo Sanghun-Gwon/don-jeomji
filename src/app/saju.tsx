@@ -1,5 +1,5 @@
 import * as Clipboard from 'expo-clipboard';
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -22,7 +22,7 @@ const CLOSED = [false, false, false, false, false, false];
 export const DHLOTTERY_URL = 'https://m.dhlottery.co.kr/';
 
 export default function SajuHome() {
-  const { week, updateWeek } = useStore();
+  const { profile, week, updateWeek } = useStore();
   const { data, error } = useSaju();
   const info = useMemo(() => currentRound(), []);
   const variation = week.variation.saju ?? 0;
@@ -50,13 +50,15 @@ export default function SajuHome() {
     setCopied(true);
   }
 
+  if (!profile) return <Redirect href="/input" />;
+
   const m = info.drawDate.getMonth() + 1;
   const d = info.drawDate.getDate();
 
   return (
     <Screen footer={<TabBar />}>
       <View style={styles.header}>
-        <Pressable onPress={() => router.push('/choose')} accessibilityRole="button" accessibilityLabel="점법 고르기" style={styles.brandRow}>
+        <Pressable onPress={() => router.dismissTo('/choose')} accessibilityRole="button" accessibilityLabel="홈, 점법 고르기" style={styles.brandRow}>
           <Coin size={34} />
           <Text style={styles.brand}>돈을점지</Text>
         </Pressable>
