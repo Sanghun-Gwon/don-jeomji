@@ -1,11 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { BirthInput } from '@/domain/types';
+import type { Birthday } from '@/domain/weekly/starWeekly';
 import { currentRound } from '@/domain/weekly/round';
 
 /**
  * 기기 안에만 저장하는 앱 상태.
  * - profile: 생년월일시 (기기 밖으로 나가지 않음)
+ * - birthday: 별자리 점법용 생일(월·일). 사주를 이미 넣었으면 없어도 된다
  * - week: 이번 회차에 고른 점법, 보고 있는 조합, 연 카드
  *   회차가 바뀌면 새로 시작한다.
  */
@@ -23,6 +25,8 @@ export interface WeekState {
 
 interface Saved {
   profile: BirthInput | null;
+  /** 예전 버전에서 저장한 값에는 없다 */
+  birthday?: Birthday | null;
   week: WeekState | null;
 }
 
@@ -31,7 +35,9 @@ const KEY = 'don-jeomji/v1';
 interface Store {
   ready: boolean;
   profile: BirthInput | null;
+  birthday: Birthday | null;
   week: WeekState;
+  setBirthday: (b: Birthday) => void;
   setProfile: (p: BirthInput) => void;
   clearProfile: () => void;
   updateWeek: (fn: (w: WeekState) => WeekState) => void;
@@ -43,10 +49,25 @@ function freshWeek(round: number): WeekState {
   return { round, method: null, variation: {}, opened: {} };
 }
 
+function weekOf(s: Saved, round: number): WeekState {
+  return s.week && s.week.round === round ? s.week : freshWeek(round);
+}
+
+/** 태어난 날이 바뀐 점법만 첫 조합, 닫힌 카드로 되돌린다. */
+function resetMethods(w: WeekState, methods: Method[]): WeekState {
+  const variation = { ...w.variation };
+  const opened = { ...w.opened };
+  for (const m of methods) {
+    delete variation[m];
+    delete opened[m];
+  }
+  return { ...w, variation, opened };
+}
+
 export function StoreProvider({ children }: { children: ReactNode }) {
   const round = currentRound().round;
   const [ready, setReady] = useState(false);
-  const [saved, setSaved] = useState<Saved>({ profile: null, week: null });
+  const [saved, setSaved] = useState<Saved>({ profile: null, birthday: null, week: null });
 
   useEffect(() => {
     AsyncStorage.getItem(KEY)
@@ -63,22 +84,28 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const week = saved.week && saved.week.round === round ? saved.week : freshWeek(round);
+  const week = useMemo(() => weekOf(saved, round), [saved, round]);
 
   const value = useMemo<Store>(
     () => ({
       ready,
       profile: saved.profile,
+      birthday: saved.birthday ?? null,
       week,
-      setProfile: (profile) => persist(() => ({ profile, week: { ...freshWeek(round), method: 'saju' } })),
-      clearProfile: () => persist(() => ({ profile: null, week: null })),
+      setProfile: (profile) => 
+        persist((s) => {
+          const w = weekOf(s, round);
+          // 생일을 따로 넣지 않았으면 별자리도 이 생년월일을 따르므로 함께 새로 시작한다.
+          const reset: Method[] = s.birthday ? ['saju'] : ['saju', 'star'];
+          return { ...s, profile, week: { ...resetMethods(w, reset), method: 'saju' } };
+        }),
+      setBirthday: (birthday) =>
+        persist((s) => ({ ...s, birthday, week: { ...resetMethods(weekOf(s, round), ['star']), method: 'star' } })),
+      clearProfile: () => persist(() => ({ profile: null, birthday: null, week: null })),
       updateWeek: (fn) =>
-        persist((s) => ({
-          ...s,
-          week: fn(s.week && s.week.round === round ? s.week : freshWeek(round)),
-        })),
+        persist((s) => ({ ...s, week: fn(weekOf(s, round)) })),
     }),
-    [ready, saved.profile, week, persist, round],
+    [ready, saved, week, persist, round],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

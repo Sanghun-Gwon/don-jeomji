@@ -24,3 +24,26 @@ export const F = {
   title: 'SongMyung_400Regular',
   body: 'GowunDodum_400Regular',
 } as const;
+
+/** 점법별 톤. 사주=연지, 별자리=남청 밤하늘 (시안 '이번 주 번호', '이번 주 별자리 번호') */
+export const TONE = {
+  saju: {
+    deep: C.night, muted: C.muted, faint: C.faint,
+    chip: 'rgba(242,230,204,0.12)', chipLine: 'rgba(242,230,204,0.25)',
+    btnLine: 'rgba(242,230,204,0.4)',
+    cell: 'rgba(242,230,204,0.08)', cellLine: 'rgba(242,230,204,0.18)',
+    panel: 'rgba(62,9,20,0.55)',
+  },
+  star: {
+    deep: '#070c26', muted: '#c3cff0', faint: '#b8c2de',
+    chip: 'rgba(195,207,240,0.12)', chipLine: 'rgba(195,207,240,0.3)',
+    btnLine: 'rgba(195,207,240,0.45)',
+    cell: 'rgba(195,207,240,0.08)', cellLine: 'rgba(195,207,240,0.2)',
+    panel: 'rgba(7,12,38,0.6)',
+  },
+} as const;
+
+export type MethodTone = keyof typeof TONE;
+
+/** 별자리 화면의 남청 */
+export const STAR = { sky: '#142060', cardBack: '#17225a', ink: '#121a3f', blue: '#24466b', bright: '#2c4f9e' } as const;
