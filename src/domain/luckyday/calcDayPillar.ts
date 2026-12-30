@@ -12,9 +12,9 @@ export interface DayPillar {
   zhiKo: string;
 }
 
-// 2000-01-01 = 己卯 = 60갑자 15번째 (甲子=0 기준)
+// 2000-01-01 = 戊午 = 60갑자 54번째 (甲子=0 기준). ssaju(KASI) 결과와 교차 검증됨
 const REF_UTC_DAYS = Math.floor(Date.UTC(2000, 0, 1) / 86_400_000);
-const REF_INDEX = 15;
+const REF_INDEX = 54;
 
 export function calcDayPillar(date: Date): DayPillar {
   const utcDays = Math.floor(

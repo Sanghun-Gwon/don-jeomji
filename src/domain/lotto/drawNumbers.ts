@@ -10,28 +10,23 @@ export function makeSeed(profile: ElementProfile, variation = 0): number {
   return fnv1a_32(key);
 }
 
-function elementWeights(profile: ElementProfile): Record<Element, number> {
+/** 사주 오행 강도만으로 만든 기본 가중치. 기본 1 + 강도*4 (0 방지) */
+export function profileWeights(profile: ElementProfile): Record<Element, number> {
   const w = {} as Record<Element, number>;
-  for (const el of ALL_ELEMENTS) {
-    // 기본 1 + 강도*4 → 강한 오행 번호가 최대 5배 잘 뽑힘. base 1로 0 방지.
-    w[el] = 1 + profile.strength[el] * 4;
-  }
+  for (const el of ALL_ELEMENTS) w[el] = 1 + profile.strength[el] * 4;
   return w;
 }
 
 /**
- * 가중 무복원 샘플링으로 1~45 중 6개 추출.
- * 항상 6개, 중복 없음, 오름차순 보장.
- * variation 파라미터로 재추첨 시 다른 결과 생성.
+ * 오행 가중 무복원 샘플링으로 1~45 중 6개 추출.
+ * 항상 6개, 중복 없음, 오름차순 보장. 같은 seed + weights → 같은 결과.
  */
-export function drawNumbers(profile: ElementProfile, variation = 0): LottoResult {
-  const seed = makeSeed(profile, variation);
+export function weightedDraw(seed: number, weights: Record<Element, number>): LottoResult {
   const rng = mulberry32(seed);
-  const weights = elementWeights(profile);
 
   const candidates: number[] = [];
   for (let n = 1; n <= 45; n++) candidates.push(n);
-  const candWeight = candidates.map((n) => weights[numberToElement(n)]);
+  const candWeight = candidates.map((n) => Math.max(weights[numberToElement(n)], 0.01));
 
   const picked: number[] = [];
 
@@ -55,9 +50,12 @@ export function drawNumbers(profile: ElementProfile, variation = 0): LottoResult
   const byElement: Record<Element, number[]> = {
     wood: [], fire: [], earth: [], metal: [], water: [],
   };
-  for (const n of picked) {
-    byElement[numberToElement(n)].push(n);
-  }
+  for (const n of picked) byElement[numberToElement(n)].push(n);
 
   return { numbers: picked, byElement, seed };
+}
+
+/** 사주 오행만 반영한 추첨 (variation으로 재추첨). */
+export function drawNumbers(profile: ElementProfile, variation = 0): LottoResult {
+  return weightedDraw(makeSeed(profile, variation), profileWeights(profile));
 }
