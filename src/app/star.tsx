@@ -98,7 +98,7 @@ export default function StarHome() {
                   return (
                     <NumberCard
                       key={`${variation}-${n}`}
-                      star
+                      look="star"
                       n={n}
                       han={tag}
                       color={tag === ELEMENT_HAN[el] ? ELEMENT_COLOR[el] : STAR.bright}

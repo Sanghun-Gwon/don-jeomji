@@ -18,7 +18,8 @@ npm run typecheck
 
 - `src/app/` 화면 (Expo Router): `choose` 점법 고르기(홈) → `input` 생년월일시(사주를 처음 고를 때만) → `saju` 이번 주 번호 / `birthday` 생일 월·일(사주를 넣었으면 묻지 않음) → `star` 이번 주 별자리 번호, `coin` 엽전 던지기(입력 없이 바로 번호), `stores` 명당, `history` 기록한 번호와 당첨 확인
 - `src/domain/` 순수 TS 로직: 사주(ssaju), 오행, 회차, 주간 번호, 길일, 별자리
-- `src/ui/Opening.tsx` 앱을 열 때 나오는 오프닝 (배치는 `openingLayout.ts`, 엽전 로고와 아이콘 원본은 `design/opening/`)
+- `src/ui/Opening.tsx` 앱을 열 때 나오는 오프닝 (배치는 `openingLayout.ts`, 빛 그림 원본은 `design/opening/`)
+- `assets/cards/`, 엽전(`assets/opening/coin*.webp`), 앱 아이콘은 `design/coin/build.py`가 오프닝 그림의 금박과 구름으로 만듭니다
 - `assets/bg/` 화면 배경, 점법 카드 그림, 한지 결. 오프닝 그림에서 `design/backgrounds/build.py`로 만듭니다
 - `src/ui/` 점지당 테마 컴포넌트, `src/state/` 기기 저장(AsyncStorage)
 

@@ -100,7 +100,7 @@ export default function ChooseScreen() {
       </View>
 
       <Pressable onPress={() => router.push('/coin')} accessibilityRole="button" style={styles.toss}>
-        <Coin size={26} ring={false} />
+        <Coin size={26} />
         <Text style={styles.tossText}>운에 맡기기 · 엽전 던지기</Text>
       </Pressable>
       <Text style={styles.note}>
