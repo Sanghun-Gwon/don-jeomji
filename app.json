@@ -40,6 +40,13 @@
         {
           "locationWhenInUsePermission": "내 위치에서 가까운 복권 판매점을 찾는 데만 써요. 위치는 휴대폰 밖으로 나가지 않아요."
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#d9b25f",
+          "enableRemoteNotifications": false
+        }
       ]
     ],
     "experiments": {

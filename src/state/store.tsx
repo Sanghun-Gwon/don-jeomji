@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { BirthInput } from '@/domain/types';
 import type { Birthday } from '@/domain/weekly/starWeekly';
 import type { Region } from '@/domain/stores/stores';
+import { hasRecord, toggleRecord, type NumberRecord } from '@/domain/records/records';
 import { currentRound } from '@/domain/weekly/round';
 
 /**
@@ -11,6 +12,7 @@ import { currentRound } from '@/domain/weekly/round';
  * - birthday: 별자리 점법용 생일(월·일). 사주를 이미 넣었으면 없어도 된다
  * - week: 이번 회차에 고른 점법, 보고 있는 조합, 연 카드
  *   회차가 바뀌면 새로 시작한다.
+ * - records: 사용자가 기록해 둔 번호. 회차가 바뀌거나 생일을 지워도 남는다
  */
 
 /** coin(엽전 던지기)은 번호만 주므로 week.method로는 고르지 않는다 */
@@ -34,6 +36,9 @@ interface Saved {
   /** 판매점을 찾을 때 고른 지역. 위치(좌표)는 저장하지 않는다 */
   region?: Region | null;
   week: WeekState | null;
+  records?: NumberRecord[];
+  /** 추첨일 알림을 켰는지 */
+  drawAlarm?: boolean;
 }
 
 const KEY = 'don-jeomji/v1';
@@ -44,12 +49,20 @@ interface Store {
   birthday: Birthday | null;
   region: Region | null;
   week: WeekState;
+  records: NumberRecord[];
+  drawAlarm: boolean;
+  setDrawAlarm: (on: boolean) => void;
+  /** 없으면 기록하고, 있으면 지운다 */
+  toggleRecord: (r: NumberRecord) => void;
+  isRecorded: (r: NumberRecord) => boolean;
   setRegion: (r: Region | null) => void;
   setBirthday: (b: Birthday) => void;
   setProfile: (p: BirthInput) => void;
   clearProfile: () => void;
   updateWeek: (fn: (w: WeekState) => WeekState) => void;
 }
+
+const NO_RECORDS: NumberRecord[] = [];
 
 const Ctx = createContext<Store | null>(null);
 
@@ -101,6 +114,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       birthday: saved.birthday ?? null,
       region: saved.region ?? null,
       week,
+      records: saved.records ?? NO_RECORDS,
+      drawAlarm: saved.drawAlarm ?? false,
+      setDrawAlarm: (drawAlarm) => persist((s) => ({ ...s, drawAlarm })),
+      toggleRecord: (r) => persist((s) => ({ ...s, records: toggleRecord(s.records ?? NO_RECORDS, r) })),
+      isRecorded: (r) => hasRecord(saved.records ?? NO_RECORDS, r),
       setRegion: (region) => persist((s) => ({ ...s, region })),
       setProfile: (profile) =>
         persist((s) => {
@@ -111,7 +129,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         }),
       setBirthday: (birthday) =>
         persist((s) => ({ ...s, birthday, week: { ...resetMethods(weekOf(s, round), ['star']), method: 'star' } })),
-      clearProfile: () => persist(() => ({ profile: null, birthday: null, week: null })),
+      clearProfile: () => persist((s) => ({ records: s.records, drawAlarm: s.drawAlarm, profile: null, birthday: null, week: null })),
       updateWeek: (fn) =>
         persist((s) => ({ ...s, week: fn(weekOf(s, round)) })),
     }),

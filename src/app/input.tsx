@@ -69,7 +69,7 @@ export default function InputScreen() {
         <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={C.muted} strokeWidth={2}>
           <Path d="M15 5l-7 7 7 7" />
         </Svg>
-        <Coin size={22} ring={false} />
+        <Coin size={22} />
         <Text style={styles.brand}>돈을점지</Text>
       </Pressable>
       <Text style={styles.h1} accessibilityRole="header">

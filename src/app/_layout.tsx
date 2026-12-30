@@ -1,11 +1,12 @@
 import { GowunDodum_400Regular } from '@expo-google-fonts/gowun-dodum';
 import { SongMyung_400Regular } from '@expo-google-fonts/song-myung';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
+import { listenDrawAlarm } from '@/state/drawAlarm';
 import { StoreProvider, useStore } from '@/state/store';
 import { Opening } from '@/ui/Opening';
 import { C } from '@/ui/theme';
@@ -21,6 +22,9 @@ function Root() {
   const [opening, setOpening] = useState(true);
   const hideSplash = useCallback(() => void SplashScreen.hideAsync(), []);
   const endOpening = useCallback(() => setOpening(false), []);
+
+  // 추첨일 알림을 누르면 기록으로 간다.
+  useEffect(() => (done ? listenDrawAlarm(() => router.push('/history')) : undefined), [done]);
 
   if (!done) return null;
   return (

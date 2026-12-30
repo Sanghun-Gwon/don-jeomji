@@ -98,7 +98,7 @@ export default function StarHome() {
                   return (
                     <NumberCard
                       key={`${variation}-${n}`}
-                      star
+                      look="star"
                       n={n}
                       han={tag}
                       color={tag === ELEMENT_HAN[el] ? ELEMENT_COLOR[el] : STAR.bright}
@@ -113,6 +113,8 @@ export default function StarHome() {
           </View>
           <CardActions
             tone="star"
+            method="star"
+            round={info.round}
             numbers={result.lotto.numbers}
             variation={variation}
             onOpenAll={() => setOpened(opened.map(() => true))}

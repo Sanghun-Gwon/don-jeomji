@@ -104,6 +104,8 @@ export default function SajuHome() {
           </View>
           <CardActions
             tone="saju"
+            method="saju"
+            round={info.round}
             numbers={result.lotto.numbers}
             variation={variation}
             onOpenAll={() => setOpened(opened.map(() => true))}

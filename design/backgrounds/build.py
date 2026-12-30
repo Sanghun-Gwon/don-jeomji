@@ -93,9 +93,8 @@ for name, x, y, w in [("card-saju", 235, 890, 395), ("card-star", 500, 6, 441), 
     h = round(w * 144 / 350)
     save(A[y : y + h, x : x + w], name, (840, 346), 78)
 
-# 한지: 밝은 종이에 같은 결을 얹는다. 카드 뒷면은 연지와 남청.
+# 한지: 밝은 종이에 같은 결을 얹는다.
 g = tile(grain, 440, 760)
 c = cloudy(440, 760, 3)
-for name, hexc, s in [("paper", "#f2e6cc", 1.0), ("back-saju", "#7d1b30", 1.3), ("back-star", "#1c2862", 1.3)]:
-    rgb = np.array([int(hexc[i : i + 2], 16) / 255 for i in (1, 3, 5)])
-    save(rgb + (g * 0.9 + c * 0.7) * s, name, (760, 440), 85)
+rgb = np.array([0xF2, 0xE6, 0xCC]) / 255
+save(rgb + g * 0.9 + c * 0.7, "paper", (760, 440), 85)

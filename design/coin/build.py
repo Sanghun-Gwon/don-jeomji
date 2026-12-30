@@ -1,0 +1,321 @@
+"""엽전 로고, 앱 아이콘, 번호 카드를 만든다.
+
+  python3 design/coin/build.py <무녀 신 원본.png> <엽전 원본.png>     (Pillow, numpy 필요. npm install을 먼저 한다)
+
+둘 다 사용자가 만든 그림이다. 엽전 원본은 배경이 투명하고 글자가 없어, 돈·을·점·지는 여기서 새긴다.
+"""
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+ROOT = Path(__file__).resolve().parents[2]
+ASSETS = ROOT / "assets"
+FONT = next((ROOT / "node_modules/@expo-google-fonts/song-myung").rglob("*.ttf"))
+A = np.asarray(Image.open(sys.argv[1]).convert("RGB"), dtype=np.float32) / 255
+
+
+def smooth(x, a, b):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def blur(a, r):
+    """한 장(흑백)을 흐린다."""
+    k = np.exp(-0.5 * (np.arange(-int(3 * r) - 1, int(3 * r) + 2) / max(r, 1e-3)) ** 2)
+    k /= k.sum()
+    p = len(k) // 2
+    b = np.pad(np.asarray(a, np.float32), p, mode="edge")
+    b = np.apply_along_axis(lambda v: np.convolve(v, k, "valid"), 0, b)
+    return np.apply_along_axis(lambda v: np.convolve(v, k, "valid"), 1, b)
+
+
+def noise(h, w, layers, seed):
+    rng = np.random.default_rng(seed)
+    out = np.zeros((h, w), np.float32)
+    for cell, amp in layers:
+        n = rng.random((int(h / cell) + 3, int(w / cell) + 3)).astype(np.float32)
+        out += amp * np.asarray(Image.fromarray(n).resize((w, h), Image.BICUBIC))
+    return out / sum(a for _, a in layers)
+
+
+def color(*hexes):
+    return [np.array([int(h[i : i + 2], 16) / 255 for i in (1, 3, 5)], np.float32) for h in hexes]
+
+
+def ramp(v, stops):
+    xs, cs = zip(*stops)
+    cs = np.array(color(*cs))
+    return np.stack([np.interp(v, xs, cs[:, i]) for i in range(3)], -1).astype(np.float32)
+
+
+# 아무것도 그려지지 않은 하늘에서 한지 결만 뽑는다.
+_p = A[110:330, 175:745].mean(-1)
+_g = _p - blur(_p, 10)
+
+
+def grain(h, w):
+    g = np.concatenate([_g, _g[:, ::-1]], 1)
+    g = np.concatenate([g, g[::-1]], 0)
+    return np.tile(g, (h // g.shape[0] + 1, w // g.shape[1] + 1))[:h, :w]
+
+
+# 그림 속 금빛 구름과 허리 노리개에서 고른 금색
+GOLD = [(0, "#3b2119"), (0.22, "#6f4a2c"), (0.45, "#a87c48"), (0.66, "#cfa668"), (0.84, "#efd29a"), (1, "#fff1cd")]
+
+
+def foil(h, w, seed=1, scale=1.0):
+    """긁히고 얼룩진 금박의 명암 (0 근처)"""
+    n = noise(h, w, [(90 * scale, 0.5), (34 * scale, 0.5), (12 * scale, 0.45), (5 * scale, 0.3)], seed)
+    vein = 1 - np.abs(noise(h, w, [(40 * scale, 1), (17 * scale, 0.6)], seed + 9) - 0.5) * 2
+    return (n - 0.5) * 0.75 + smooth(vein, 0.9, 1) * 0.12
+
+
+def cut_out(path, size=1200):
+    """엽전을 정원으로 맞추고, 둘레와 네모 구멍을 깨끗한 선으로 다시 딴다(원본 가장자리에는 색 찌꺼기가 있다)."""
+    a = np.asarray(Image.open(path).convert("RGBA"), dtype=np.float32) / 255
+    solid = a[..., 3] > 0.9
+    ys, xs = np.where(solid.sum(1) > 40)[0], np.where(solid.sum(0) > 40)[0]
+    a = a[ys[0] : ys[-1] + 1, xs[0] : xs[-1] + 1]
+    a = shrink(a, (size, size))
+    y, x = np.mgrid[0:size, 0:size].astype(np.float32)
+    c = size / 2
+    outer = 1 - smooth(np.hypot(x - c, y - c), c - 10, c - 8)
+    # 구멍: 가운데에서 상하좌우로 나아가 처음 만나는 금속까지
+    gap = a[..., 3] < 0.5
+    i = size // 2
+    r, l = i + np.argmin(gap[i, i:]), i - np.argmin(gap[i, i::-1])
+    d, u = i + np.argmin(gap[i:, i]), i - np.argmin(gap[i::-1, i])
+    k = 4
+    m = Image.new("L", (size * k, size * k), 255)
+    ImageDraw.Draw(m).rounded_rectangle([(l - 6) * k, (u - 6) * k, (r + 6) * k, (d + 6) * k], 16 * k, fill=0)
+    inner = np.asarray(m.resize((size, size), Image.LANCZOS), np.float32) / 255
+    # 가장자리의 찌꺼기 색은 안쪽 색으로 덮는다.
+    rgb = np.where((a[..., 3:] < 0.98), np.array(color("#7d5524")[0]), a[..., :3])
+    return np.dstack([rgb, outer * inner])
+
+
+# 엽전 원본 테두리의 금색
+RIM = [(0, "#2e1806"), (0.25, "#7a4a12"), (0.5, "#bd8126"), (0.72, "#e6b24a"), (0.88, "#fbdc83"), (1, "#fff3c0")]
+
+# 글자 자리 (반지름 1 기준): 구름과 별자리를 피한 빈 곳
+SPOTS = [("돈", 0, -0.545), ("을", 0.52, 0), ("점", 0, 0.555), ("지", -0.52, 0)]
+
+
+def engrave(a, em=0.355):
+    """테두리와 같은 금빛으로 도드라진 돈·을·점·지"""
+    S = a.shape[0]
+    im = Image.new("L", (S, S))
+    d = ImageDraw.Draw(im)
+    f = ImageFont.truetype(str(FONT), round(em * S / 2))
+    for ch, dx, dy in SPOTS:
+        d.text((S / 2 * (1 + dx), S / 2 * (1 + dy)), ch, font=f, fill=255, anchor="mm", stroke_width=S // 260)
+    ink = np.asarray(im, np.float32) / 255
+    gy, gx = np.gradient(blur(ink, S / 480))
+    rough = noise(S, S, [(4, 1), (2, 0.6)], 12) - 0.5
+    tone = 0.76 + foil(S, S, 4, S / 1600) * 0.9 + rough * 0.28 + np.clip((gx + gy) * S / 260, -0.3, 0.2)
+    shade = np.clip(blur(ink, S / 90) * 1.7, 0, 1)[..., None] * 0.8  # 글자 둘레를 가라앉혀 또렷하게
+    rgb = a[..., :3] * (1 - shade) + color("#1d130c")[0] * shade
+    ink = ink[..., None]
+    rgb = rgb * (1 - ink) + ramp(np.clip(tone, 0, 1), RIM) * ink
+    return np.dstack([np.clip(rgb, 0, 1), a[..., 3]])
+
+
+def simple(a):
+    """머리글처럼 아주 작게 쓸 때: 무늬를 누그러뜨리고 테두리를 두껍게"""
+    S = a.shape[0]
+    y, x = np.mgrid[0:S, 0:S].astype(np.float32)
+    r = np.hypot(x - S / 2, y - S / 2) / (S / 2)
+    q = np.maximum(np.abs(x - S / 2), np.abs(y - S / 2)) / (S / 2)
+    face = smooth(q, 0.36, 0.38) * (1 - smooth(r, 0.77, 0.79))
+    dark = color("#2c2030")[0] + (a[..., :3] - 0.3) * 0.6
+    rgb = a[..., :3] * (1 - face[..., None]) + dark * face[..., None]
+    rgb = rgb + (1 - face[..., None]) * np.array([0.1, 0.07, 0.03], np.float32)
+    return np.dstack([np.clip(rgb, 0, 1), a[..., 3]])
+
+
+def shrink(a, size):
+    """알파를 곱한 채 줄여 테두리가 어두워지지 않게 한다."""
+    pre = np.dstack([a[..., :3] * a[..., 3:], a[..., 3]])
+    ch = [np.asarray(Image.fromarray(pre[..., i]).resize(size, Image.LANCZOS)) for i in range(4)]
+    al = np.clip(ch[3], 0, 1)
+    return np.dstack([np.clip(np.stack(ch[:3], -1) / np.maximum(al, 1e-3)[..., None], 0, 1), al])
+
+
+def over(base, top, x, y, k=1.0):
+    """base(RGB) 위에 top(RGBA)을 얹는다. 밖으로 나간 부분은 버린다."""
+    h, w = top.shape[:2]
+    H, W = base.shape[:2]
+    x0, y0, x1, y1 = max(x, 0), max(y, 0), min(x + w, W), min(y + h, H)
+    t = top[y0 - y : y1 - y, x0 - x : x1 - x]
+    al = t[..., 3:] * k
+    base[y0:y1, x0:x1] = base[y0:y1, x0:x1] * (1 - al) + t[..., :3] * al
+
+
+def save(a, path, **kw):
+    im = Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8))
+    if kw.pop("palette", False):
+        im = im.quantize(256)
+    im.save(path, **kw)
+    print(path.relative_to(ROOT), im.size, path.stat().st_size // 1024, "KB")
+
+
+blank = cut_out(sys.argv[2])
+big = engrave(blank)
+small = simple(blank)
+WEBP = dict(quality=86, method=6)
+save(shrink(big, (800, 800)), ASSETS / "opening/coin.webp", **WEBP)
+save(shrink(small, (160, 160)), ASSETS / "opening/coin-small.webp", **WEBP)
+
+
+# ── 번호 카드: 무녀가 든 카드처럼 밤하늘에 금테, 앞면은 달 위에 번호 ──
+W, H = 452, 624  # 113 x 156의 네 배
+
+
+def piece(x, y, w, h, scale, flip=False, turn=False):
+    """그림에서 금빛 구름만 오려 낸다."""
+    c = A[y : y + h, x : x + w]
+    al = smooth(c[..., 0] - c[..., 2], -0.02, 0.16)
+    c = np.dstack([c, al])
+    if flip:
+        c = c[:, ::-1]
+    if turn:
+        c = c[::-1, ::-1]
+    return shrink(c, (round(w * scale), round(h * scale)))
+
+
+def frame(rgb):
+    """모서리가 안으로 접힌 두 줄 금테"""
+    k = 3
+    im = Image.new("L", (W * k, H * k))
+    d = ImageDraw.Draw(im)
+    for inset, notch, wide, v in [(15, 26, 5, 255), (26, 24, 2, 190)]:
+        i, n, X, Y = inset * k, notch * k, (W - inset) * k, (H - inset) * k
+        for a, b in [((i + n, i), (X - n, i)), ((i + n, Y), (X - n, Y)), ((i, i + n), (i, Y - n)), ((X, i + n), (X, Y - n))]:
+            d.line([a, b], fill=v, width=wide * k)
+        for cx, cy, s in [(i, i, 0), (X, i, 90), (X, Y, 180), (i, Y, 270)]:
+            d.arc([cx - n, cy - n, cx + n, cy + n], s, s + 90, fill=v, width=wide * k)
+    line = np.asarray(im.resize((W, H), Image.LANCZOS), np.float32) / 255
+    glow = np.clip(blur(line, 7) * 1.5, 0, 1)[..., None]
+    rgb += glow * np.array([0.42, 0.27, 0.1], np.float32)
+    gold = ramp(np.clip(0.74 + foil(H, W, 21, 0.5) * 1.1, 0, 1), GOLD)
+    return rgb * (1 - line[..., None]) + gold * line[..., None]
+
+
+def sky(stops, seed):
+    yy = np.linspace(0, 1, H)[:, None] * np.ones((1, W))
+    n = noise(H, W, [(150, 0.5), (60, 0.35), (24, 0.2)], seed) - 0.5
+    return ramp(np.clip(yy + n * 0.5, 0, 1), stops) * (1 + n[..., None] * 0.5)
+
+
+def disc(cx, cy):
+    y, x = np.mgrid[0:H, 0:W].astype(np.float32)
+    return np.hypot(x - cx, y - cy)
+
+
+def stars(rgb, seed, count, clear):
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:H, 0:W].astype(np.float32)
+    for _ in range(count):
+        px, py = rng.uniform(34, W - 34), rng.uniform(34, H - 34)
+        if clear(px, py):
+            continue
+        s = rng.uniform(1, 2.4)
+        rgb += (np.exp(-((x - px) ** 2 + (y - py) ** 2) / (2 * s * s)) * rng.uniform(0.35, 0.95))[..., None] * np.array([1, 0.86, 0.62], np.float32)
+
+
+def moon(rgb, cx, cy, R):
+    d = disc(cx, cy)
+    halo = np.exp(-np.maximum(d - R, 0) / 46)[..., None] * 0.55
+    rgb = rgb * (1 - halo) + np.array([0.98, 0.8, 0.62], np.float32) * halo
+    n = noise(H, W, [(95, 0.6), (44, 0.4), (18, 0.2)], 31)
+    # 얼룩은 가장자리로 갈수록 짙게 두어 번호가 놓이는 가운데를 비운다.
+    maria = smooth(n, 0.5, 0.66) * (0.2 + 0.8 * smooth(d, R * 0.45, R))
+    body = ramp(np.clip(d / R, 0, 1), [(0, "#fff3dc"), (0.7, "#fbe6c8"), (1, "#f1cfa6")])
+    body = body * (1 - maria[..., None] * 0.36) + color("#b79a97")[0] * maria[..., None] * 0.36
+    m = (1 - smooth(d, R - 1.5, R + 1.5))[..., None]
+    return rgb * (1 - m) + body * m
+
+
+CLOUD = (765, 335, 176, 180)
+RIBBON = (0, 0, 158, 95)
+
+
+def front(stops, seed):
+    rgb = sky(stops, seed)
+    cx, cy, R = W / 2, 268, 158
+    stars(rgb, seed, 46, lambda px, py: np.hypot(px - cx, py - cy) < R + 12)
+    rgb = moon(rgb, cx, cy, R)
+    over(rgb, piece(*CLOUD, 1.15), W - 178, 352)
+    over(rgb, piece(*RIBBON, 1.25), 0, 24, 0.95)
+    over(rgb, piece(*CLOUD, 0.8, flip=True), 6, 430, 0.9)
+    return frame(rgb) + grain(H, W)[..., None] * 1.1
+
+
+def back(stops, seed, motif):
+    rgb = sky(stops, seed)
+    cx, cy = W / 2, 262
+    y, x = np.mgrid[0:H, 0:W].astype(np.float32)
+    d = disc(cx, cy)
+    stars(rgb, seed + 3, 60, lambda px, py: np.hypot(px - cx, py - cy) < 120)
+    # 무녀의 카드에 그려진 해처럼 퍼지는 빛살
+    ang = np.arctan2(y - cy, x - cx)
+    ray = smooth(np.cos(ang * 24), 0.9, 1) * smooth(d, 118, 126) * (1 - smooth(d, 150 + 26 * (np.cos(ang * 12) > 0), 158 + 26 * (np.cos(ang * 12) > 0)))
+    ring = np.exp(-(((d - 112) / 1.6) ** 2))
+    line = np.clip(ray + ring, 0, 1)[..., None]
+    rgb += np.exp(-((d / 120) ** 2))[..., None] * np.array([0.42, 0.27, 0.12], np.float32)
+    gold = ramp(np.clip(0.72 + foil(H, W, 8, 0.5), 0, 1), GOLD)
+    rgb = rgb * (1 - line) + gold * line
+    if motif == "coin":
+        c = shrink(big, (176, 176))
+        over(rgb, c, round(cx - 88), round(cy - 88))
+    else:
+        pts = [(-74, 14), (-34, -34), (0, 6), (38, -22), (70, 40)]
+        k = 3
+        im = Image.new("L", (W * k, H * k))
+        dr = ImageDraw.Draw(im)
+        P = [((cx + a) * k, (cy + b) * k) for a, b in pts]
+        dr.line(P, fill=225, width=2 * k)
+        for (a, b), s in zip(P, (5, 7, 5, 8, 5)):
+            dr.ellipse([a - s * k, b - s * k, a + s * k, b + s * k], fill=255)
+        m = np.asarray(im.resize((W, H), Image.LANCZOS), np.float32) / 255
+        rgb += np.clip(blur(m, 6) * 1.6, 0, 1)[..., None] * np.array([0.5, 0.36, 0.16], np.float32)
+        rgb = rgb * (1 - m[..., None]) + color("#ffe9bd")[0] * m[..., None]
+    over(rgb, piece(*CLOUD, 0.72), W - 122, 470, 0.9)
+    over(rgb, piece(*RIBBON, 0.95), 0, 20, 0.9)
+    return frame(rgb) + grain(H, W)[..., None] * 1.1
+
+
+RED = [(0, "#3f1020"), (0.5, "#651a2c"), (1, "#7c2a3a")]
+NAVY = [(0, "#1a2350"), (0.55, "#2b3468"), (1, "#4a3f6c")]
+for name, a in [
+    ("front-saju", front(RED, 4)), ("front-star", front(NAVY, 6)),
+    ("back-saju", back(RED, 4, "coin")), ("back-star", back(NAVY, 6, "stars")), ("back-coin", back(NAVY, 6, "coin")),
+]:
+    save(a, ASSETS / f"cards/{name}.webp", quality=84, method=6)
+
+
+# ── 앱 아이콘 ──
+def icon(size, k, src, bg=None):
+    c = shrink(src, (round(size * k),) * 2)
+    at = (size - c.shape[0]) // 2
+    if bg:
+        rgb = np.ones((size, size, 3), np.float32) * color(bg)[0]
+        d = np.hypot(*(np.mgrid[0:size, 0:size].astype(np.float32) - size / 2)) / size
+        rgb += np.exp(-((d / 0.42) ** 2))[..., None] * np.array([0.3, 0.14, 0.08], np.float32)
+        rgb += (noise(size, size, [(size / 5, 1), (size / 14, 0.5)], 2)[..., None] - 0.5) * 0.1 + grain(size, size)[..., None]
+        over(rgb, c, at, at)
+        return rgb
+    out = np.zeros((size, size, 4), np.float32)
+    x0 = max(at, 0)
+    part = c[max(-at, 0) : max(-at, 0) + size, max(-at, 0) : max(-at, 0) + size]
+    out[x0 : x0 + part.shape[0], x0 : x0 + part.shape[1]] = part
+    return out
+
+
+PNG = dict(optimize=True)
+save(icon(1024, 0.76, big, "#5c0f1f"), ASSETS / "images/icon.png", palette=True, **PNG)
+save(icon(48, 1.0, small), ASSETS / "images/favicon.png", **PNG)
+save(icon(456, 1.0, big), ASSETS / "images/splash-icon.png", **PNG)
+save(icon(512, 0.58, big), ASSETS / "images/android-icon-foreground.png", **PNG)

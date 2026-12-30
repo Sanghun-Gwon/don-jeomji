@@ -3,8 +3,10 @@ import { router } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import type { NumberRecord } from '@/domain/records/records';
 import { SALES_CLOSE_HOUR } from '@/domain/weekly/round';
 import { MAX_VARIATIONS } from '@/domain/weekly/sajuWeekly';
+import { useStore } from '@/state/store';
 import { C, F, TONE, type MethodTone } from './theme';
 
 /** 점법 홈(사주, 별자리)이 함께 쓰는 조각. 색만 점법의 톤을 따른다. */
@@ -22,9 +24,9 @@ export function Chip({ text, color, tone }: { text: string; color?: string; tone
 }
 
 export function CardActions({
-  numbers, variation, onOpenAll, onNext, nextText = '다른 조합', busy = false, tone,
+  numbers, round, method, variation, onOpenAll, onNext, nextText = '다른 조합', busy = false, tone,
 }: {
-  numbers: number[]; variation: number; onNext: () => void; tone: MethodTone;
+  numbers: number[]; round: number; method: NumberRecord['method']; variation: number; onNext: () => void; tone: MethodTone;
   /** 없으면 '모두 열기' 단추를 두지 않는다 */
   onOpenAll?: () => void;
   nextText?: string;
@@ -32,6 +34,9 @@ export function CardActions({
   busy?: boolean;
 }) {
   const t = TONE[tone];
+  const { isRecorded, toggleRecord } = useStore();
+  const record: NumberRecord = { round, method, numbers };
+  const recorded = isRecorded(record);
   const text = numbers.join(' ');
   const [copied, setCopied] = useState(false);
   useEffect(() => setCopied(false), [text]);
@@ -55,9 +60,26 @@ export function CardActions({
         </Pressable>
       </View>
       <View style={styles.actions}>
+        <Pressable
+          onPress={() => toggleRecord(record)}
+          disabled={busy}
+          accessibilityRole="button"
+          accessibilityState={{ selected: recorded }}
+          accessibilityLabel={recorded ? '기록한 번호, 눌러서 기록 취소' : '이 번호 기록하기'}
+          style={[...line, recorded && styles.btnOn]}
+        >
+          <Text style={[styles.btnText, recorded && { color: C.gold }]}>{recorded ? '✓ 기록했어요' : '기록하기'}</Text>
+        </Pressable>
         <Pressable onPress={copyNumbers} disabled={busy} accessibilityRole="button" style={line}>
           <Text style={styles.btnText}>{copied ? '복사했어요' : '번호 복사'}</Text>
         </Pressable>
+      </View>
+      {recorded && (
+        <Pressable onPress={() => router.push('/history')} accessibilityRole="link" style={styles.toHistory}>
+          <Text style={styles.toHistoryText}>추첨이 끝나면 기록에서 당첨을 확인해요 ›</Text>
+        </Pressable>
+      )}
+      <View style={styles.actions}>
         <Pressable
           onPress={() => Linking.openURL(DHLOTTERY_URL)}
           accessibilityRole="link"
@@ -155,6 +177,9 @@ const styles = StyleSheet.create({
   btnBusy: { opacity: 0.5 },
   btnGold: { backgroundColor: C.gold },
   btnLine: { borderWidth: 1 },
+  btnOn: { borderColor: C.gold, backgroundColor: 'rgba(217,178,95,0.12)' },
+  toHistory: { minHeight: 44, justifyContent: 'center', alignItems: 'center', marginBottom: -8 },
+  toHistoryText: { fontFamily: F.body, fontSize: 14, color: C.gold },
   btnText: { fontFamily: F.body, fontSize: 16, color: C.hanji },
   fixedNote: { fontFamily: F.body, fontSize: 13, lineHeight: 19, marginTop: 8 },
   section: { marginTop: 18 },
