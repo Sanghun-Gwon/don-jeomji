@@ -113,6 +113,8 @@ export default function StarHome() {
           </View>
           <CardActions
             tone="star"
+            method="star"
+            round={info.round}
             numbers={result.lotto.numbers}
             variation={variation}
             onOpenAll={() => setOpened(opened.map(() => true))}

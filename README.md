@@ -16,7 +16,7 @@ npm run typecheck
 
 ## 구조
 
-- `src/app/` 화면 (Expo Router): `choose` 점법 고르기(홈) → `input` 생년월일시(사주를 처음 고를 때만) → `saju` 이번 주 번호 / `birthday` 생일 월·일(사주를 넣었으면 묻지 않음) → `star` 이번 주 별자리 번호, `coin` 엽전 던지기(입력 없이 바로 번호), `stores` 명당, `history` 기록
+- `src/app/` 화면 (Expo Router): `choose` 점법 고르기(홈) → `input` 생년월일시(사주를 처음 고를 때만) → `saju` 이번 주 번호 / `birthday` 생일 월·일(사주를 넣었으면 묻지 않음) → `star` 이번 주 별자리 번호, `coin` 엽전 던지기(입력 없이 바로 번호), `stores` 명당, `history` 기록한 번호와 당첨 확인
 - `src/domain/` 순수 TS 로직: 사주(ssaju), 오행, 회차, 주간 번호, 길일, 별자리
 - `src/ui/Opening.tsx` 앱을 열 때 나오는 오프닝 (배치는 `openingLayout.ts`, 엽전 로고와 아이콘 원본은 `design/opening/`)
 - `assets/bg/` 화면 배경, 점법 카드 그림, 한지 결. 오프닝 그림에서 `design/backgrounds/build.py`로 만듭니다
@@ -48,3 +48,10 @@ npm run typecheck
 - 갱신: `npm run stores:update` 후 `npm test`, 바뀐 파일을 커밋. 분기마다 한 번을 권합니다.
 - 1등 횟수는 지금 영업 중인 판매점의 제262회 이후 기록입니다. 당첨 확률과 무관하므로 정렬에는 쓰지 않습니다.
 - 내 위치는 기기 안에서 거리 계산에만 쓰고 저장하지 않습니다. 고른 지역만 저장합니다.
+
+## 기록과 당첨번호
+
+- 번호 화면의 "기록하기"로 담은 번호만 기기에 저장합니다. 기기를 바꾸거나 앱을 지우면 사라집니다.
+- `src/data/draws.json`: 제1250회부터의 당첨번호와 1~3등 당첨금. `.github/workflows/draws.yml`이 매주 토요일 밤 동행복권에서 받아 main에 커밋합니다. 손으로 받으려면 `npm run draws:update`.
+- 앱은 들어 있는 파일에 없는 회차만 GitHub의 같은 파일에서 받습니다 (`src/state/useDraws.ts`의 주소). 기록한 번호는 보내지 않습니다.
+- 추첨일 알림은 매주 토요일 21시 40분에 휴대폰이 스스로 띄우는 예약 알림입니다 (`src/state/drawAlarm.ts`). 웹에는 없고, 설치용 빌드에서 확인해야 합니다.

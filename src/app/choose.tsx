@@ -22,7 +22,7 @@ interface Way {
 }
 
 export default function ChooseScreen() {
-  const { profile, week, updateWeek } = useStore();
+  const { profile, week, records, updateWeek } = useStore();
   const { sign, birthday, loading } = useStar();
   const round = currentRound().round;
 
@@ -106,6 +106,11 @@ export default function ChooseScreen() {
       <Text style={styles.note}>
         {week.coinSeed === undefined ? '생일을 넣지 않아도 바로 번호가 나와요' : '이번 주 엽전 번호를 받았어요 · 눌러서 다시 보기'}
       </Text>
+      {records.length > 0 && (
+        <Pressable onPress={() => router.push('/history')} accessibilityRole="link" style={styles.history}>
+          <Text style={styles.historyText}>기록한 번호 {records.length}개 · 당첨 확인 ›</Text>
+        </Pressable>
+      )}
     </Screen>
   );
 }
@@ -135,4 +140,6 @@ const styles = StyleSheet.create({
   },
   tossText: { fontFamily: F.body, fontSize: 17, color: C.hanji },
   note: { fontFamily: F.body, fontSize: 13, color: SUB, textAlign: 'center', marginTop: 10 },
+  history: { minHeight: 48, justifyContent: 'center', marginTop: 8 },
+  historyText: { fontFamily: F.body, fontSize: 15, color: C.gold, textAlign: 'center' },
 });

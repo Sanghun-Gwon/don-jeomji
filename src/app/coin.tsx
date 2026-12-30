@@ -117,7 +117,7 @@ export default function CoinScreen() {
               </View>
             ))}
           </View>
-          <CardActions tone="saju" numbers={numbers} variation={variation} onNext={again} nextText="다시 던지기" busy={flying} />
+          <CardActions tone="saju" method="coin" round={info.round} numbers={numbers} variation={variation} onNext={again} nextText="다시 던지기" busy={flying} />
         </>
       )}
 
