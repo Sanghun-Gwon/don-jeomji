@@ -23,7 +23,7 @@ export function TabBar({ method }: { method: MethodTone }) {
   const insets = useSafeAreaInsets();
   const path = usePathname();
   return (
-    <View style={[styles.bar, { backgroundColor: TONE[method].deep }, { paddingBottom: Math.max(insets.bottom, 12) }]} accessibilityRole="tablist">
+    <View style={[styles.bar, { backgroundColor: TONE[method].bar }, { paddingBottom: Math.max(insets.bottom, 12) }]} accessibilityRole="tablist">
       {TABS[method].map((t) => {
         const on = path === t.href;
         return (

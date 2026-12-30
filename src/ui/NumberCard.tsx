@@ -2,6 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { useEffect, useRef } from 'react';
 import { AccessibilityInfo, Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { CoinOutline } from './Coin';
+import { Paper } from './Paper';
 import { StarCardArt, StarGlyph } from './StarArt';
 import { C, F, STAR, TONE } from './theme';
 
@@ -39,11 +40,13 @@ export function NumberCard({
       accessibilityLabel={open ? star ? `${n}번, ${STAR_TAG[han] ?? `${han} 기운`}` : `${n}번, ${han} 기운` : `${index + 1}번째 카드 열기`}
       style={styles.wrap}
     >
-      <Animated.View style={[styles.face, styles.back, star && { backgroundColor: STAR.cardBack }, { transform: [{ perspective: 800 }, { rotateY: back }] }]}>
-        {star ? <StarCardArt /> : <CoinOutline size={48} />}
+      <Animated.View style={[styles.face, styles.back, { transform: [{ perspective: 800 }, { rotateY: back }] }]}>
+        <Paper kind={star ? 'star' : 'saju'} style={styles.fill} />
+        <View>{star ? <StarCardArt /> : <CoinOutline size={48} />}</View>
         <Text style={[styles.backText, star && { color: TONE.star.muted }]}>눌러서 열기</Text>
       </Animated.View>
       <Animated.View style={[styles.face, styles.front, { transform: [{ perspective: 800 }, { rotateY: front }] }]}>
+        <Paper style={styles.fill} />
         <View style={[styles.frame, star && { borderColor: STAR.blue }]}>
           {star ? <StarGlyph /> : <Text style={[styles.han, { color }]}>{han}</Text>}
           <Text style={[styles.num, star && { color: STAR.ink }]}>{n}</Text>
@@ -62,12 +65,13 @@ const styles = StyleSheet.create({
     shadowColor: '#140005', shadowOpacity: 0.45, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 6,
   },
   face: { ...StyleSheet.absoluteFill, borderRadius: 10, backfaceVisibility: 'hidden' },
+  fill: { ...StyleSheet.absoluteFill, borderRadius: 9 },
   back: {
-    backgroundColor: C.cardBack, borderWidth: 1, borderColor: C.gold,
+    borderWidth: 1, borderColor: C.gold,
     alignItems: 'center', justifyContent: 'center', gap: 10,
   },
   backText: { fontFamily: F.body, fontSize: 13, color: C.muted },
-  front: { backgroundColor: C.hanji, padding: 6 },
+  front: { padding: 6 },
   frame: {
     flex: 1, borderWidth: 1.5, borderColor: '#b8392b', borderRadius: 6,
     alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, paddingBottom: 9,

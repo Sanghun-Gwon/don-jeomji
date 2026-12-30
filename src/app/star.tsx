@@ -12,8 +12,8 @@ import { useStore } from '@/state/store';
 import { useStar } from '@/state/useStar';
 import { Coin } from '@/ui/Coin';
 import { NumberCard } from '@/ui/NumberCard';
+import { Paper } from '@/ui/Paper';
 import { Screen } from '@/ui/Screen';
-import { StarSky } from '@/ui/StarArt';
 import { TabBar } from '@/ui/TabBar';
 import { C, F, STAR, TONE } from '@/ui/theme';
 import { AutoNote, CardActions, Chip, DayStrip, Disclaimer, StoreLink } from '@/ui/WeekParts';
@@ -66,10 +66,9 @@ export default function StarHome() {
 
   return (
     <Screen tone="star" footer={<TabBar method="star" />}>
-      <View style={styles.sky} pointerEvents="none"><StarSky /></View>
       <View style={styles.header}>
         <Pressable onPress={() => router.dismissTo('/choose')} accessibilityRole="button" accessibilityLabel="홈, 점법 고르기" style={styles.brandRow}>
-          <Coin size={34} hole={STAR.sky} />
+          <Coin size={34} />
           <Text style={styles.brand}>돈을점지</Text>
         </Pressable>
         <Pressable onPress={() => router.dismissTo('/choose')} accessibilityRole="button" accessibilityLabel="점법 바꾸기, 지금은 별자리" style={styles.pill}>
@@ -120,12 +119,12 @@ export default function StarHome() {
             onNext={nextCombo}
           />
 
-          <View style={styles.reading}>
+          <Paper style={styles.reading}>
             <View style={styles.seal}><Text style={styles.sealText}>星</Text></View>
             <Text style={styles.readingLabel}>이번 주 별점</Text>
             <Text style={styles.headline}>{result.headline}{'\n'}{result.advice}</Text>
             <Text style={styles.body}>{result.body}</Text>
-          </View>
+          </Paper>
 
           <DayStrip tone="star" title="이번 주 별의 길일" days={luck.days} best={luck.best.date} line={bestLine(result.sign, luck.best)} />
           <AutoNote tone="star" />
@@ -150,7 +149,6 @@ export default function StarHome() {
 }
 
 const styles = StyleSheet.create({
-  sky: { position: 'absolute', top: 60, right: -30, opacity: 0.55 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 30 },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
   brand: { fontFamily: F.title, fontSize: 24, color: C.hanji, letterSpacing: 1 },

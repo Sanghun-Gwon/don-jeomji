@@ -32,14 +32,14 @@ export const TONE = {
     chip: 'rgba(242,230,204,0.12)', chipLine: 'rgba(242,230,204,0.25)',
     btnLine: 'rgba(242,230,204,0.4)',
     cell: 'rgba(242,230,204,0.08)', cellLine: 'rgba(242,230,204,0.18)',
-    panel: 'rgba(62,9,20,0.55)',
+    panel: 'rgba(62,9,20,0.55)', bar: 'rgba(46,8,18,0.72)',
   },
   star: {
     deep: '#070c26', muted: '#c3cff0', faint: '#b8c2de',
     chip: 'rgba(195,207,240,0.12)', chipLine: 'rgba(195,207,240,0.3)',
     btnLine: 'rgba(195,207,240,0.45)',
     cell: 'rgba(195,207,240,0.08)', cellLine: 'rgba(195,207,240,0.2)',
-    panel: 'rgba(7,12,38,0.6)',
+    panel: 'rgba(7,12,38,0.6)', bar: 'rgba(9,14,42,0.72)',
   },
 } as const;
 

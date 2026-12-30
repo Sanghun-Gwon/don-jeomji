@@ -80,7 +80,7 @@ export default function CoinScreen() {
   return (
     <Screen tone="night">
       <Pressable onPress={() => router.dismissTo('/choose')} accessibilityRole="button" accessibilityLabel="홈, 점법 고르기" style={styles.brandRow}>
-        <Coin size={34} hole={C.night} />
+        <Coin size={34} />
         <Text style={styles.brand}>돈을점지</Text>
       </Pressable>
       <Text style={styles.round}>제{info.round}회 · {info.drawDate.getMonth() + 1}월 {info.drawDate.getDate()}일(토) 추첨</Text>

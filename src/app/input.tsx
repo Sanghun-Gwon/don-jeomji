@@ -6,6 +6,7 @@ import { validateBirthInput } from '@/domain/saju/calcSaju';
 import type { BirthInput } from '@/domain/types';
 import { useStore } from '@/state/store';
 import { Coin, CoinOutline } from '@/ui/Coin';
+import { Paper } from '@/ui/Paper';
 import { Screen } from '@/ui/Screen';
 import { C, F } from '@/ui/theme';
 
@@ -76,7 +77,7 @@ export default function InputScreen() {
       </Text>
       <Text style={styles.lead}>사주는 태어난 때의 여덟 글자로 봐서 생년월일시가 필요해요.</Text>
 
-      <View style={styles.form}>
+      <Paper style={styles.form}>
         <View style={styles.segment} accessibilityRole="radiogroup" accessibilityLabel="달력">
           {(['solar', 'lunar'] as const).map((k) => {
             const on = cal === k;
@@ -141,7 +142,7 @@ export default function InputScreen() {
             <Text style={styles.leapText}>음력 윤달이에요</Text>
           </Pressable>
         )}
-      </View>
+      </Paper>
 
       {error && <Text style={styles.error} accessibilityLiveRegion="polite">{error}</Text>}
       <Text style={styles.privacy}>입력한 생년월일시는 이 휴대폰에만 저장되고 밖으로 나가지 않아요.</Text>

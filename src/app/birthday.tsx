@@ -6,8 +6,9 @@ import { isMonthDay, sunSign, ZODIAC_ELEMENT_LABEL } from '@/domain/zodiac/sunSi
 import { useStore } from '@/state/store';
 import { useStar } from '@/state/useStar';
 import { Coin } from '@/ui/Coin';
+import { Paper } from '@/ui/Paper';
 import { Screen } from '@/ui/Screen';
-import { StarGlyph, StarSky } from '@/ui/StarArt';
+import { StarGlyph } from '@/ui/StarArt';
 import { C, F, STAR, TONE } from '@/ui/theme';
 
 /** 별자리 점법의 입력: 양력 생일의 월과 일만 받는다. */
@@ -38,7 +39,6 @@ export default function BirthdayScreen() {
 
   return (
     <Screen tone="star">
-      <View style={styles.sky} pointerEvents="none"><StarSky /></View>
       <Pressable
         onPress={() => router.dismissTo('/choose')}
         accessibilityRole="button"
@@ -48,13 +48,13 @@ export default function BirthdayScreen() {
         <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={TONE.star.muted} strokeWidth={2}>
           <Path d="M15 5l-7 7 7 7" />
         </Svg>
-        <Coin size={22} ring={false} hole={STAR.sky} />
+        <Coin size={22} ring={false} />
         <Text style={styles.brand}>돈을점지</Text>
       </Pressable>
       <Text style={styles.h1} accessibilityRole="header">생일을 알려주시면{'\n'}별에게 물어볼게요</Text>
       <Text style={styles.lead}>별자리는 태어난 달과 날이면 충분해요.</Text>
 
-      <View style={styles.form}>
+      <Paper style={styles.form}>
         <View style={styles.row}>
           <Field label="월" value={m} placeholder="2" onChange={(v) => edit({ m: v, d })} onSubmit={submit} />
           <Field label="일" value={d} placeholder="7" onChange={(v) => edit({ m, d: v })} onSubmit={submit} />
@@ -65,7 +65,7 @@ export default function BirthdayScreen() {
             {sign ? `${sign.name} · ${ZODIAC_ELEMENT_LABEL[sign.element]}` : '양력 생일을 넣어 주세요'}
           </Text>
         </View>
-      </View>
+      </Paper>
 
       {error && <Text style={styles.error} accessibilityLiveRegion="polite">달력에 없는 날이에요. 월과 일을 다시 확인해 주세요.</Text>}
       <Text style={styles.privacy}>입력한 생일은 이 휴대폰에만 저장되고 밖으로 나가지 않아요.</Text>
@@ -99,7 +99,6 @@ function Field({
 }
 
 const styles = StyleSheet.create({
-  sky: { position: 'absolute', top: 40, right: -70, opacity: 0.35 },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 18, minHeight: 44, alignSelf: 'flex-start' },
   brand: { fontFamily: F.body, fontSize: 14, color: TONE.star.muted },
   h1: { fontFamily: F.title, fontSize: 32, lineHeight: 38, color: C.cream, marginTop: 6 },
