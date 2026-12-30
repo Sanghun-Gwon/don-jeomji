@@ -1,0 +1,11 @@
+import type { ImageSourcePropType } from 'react-native';
+
+/** design/tarot/build.py가 만드는 파일. 직접 고치지 않는다. */
+
+/** 그림이 있는 카드. 없는 카드는 BLANK 위에 글자를 얹는다 */
+export const TAROT_ART: Record<number, ImageSourcePropType | undefined> = {
+  0: require('../../assets/tarot/00.webp'),
+  1: require('../../assets/tarot/01.webp'),
+};
+export const TAROT_BLANK: ImageSourcePropType | null = require('../../assets/tarot/blank.webp');
+export const TAROT_BACK: ImageSourcePropType = require('../../assets/tarot/back.webp');

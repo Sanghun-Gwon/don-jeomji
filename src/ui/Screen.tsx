@@ -2,19 +2,20 @@ import type { ReactNode } from 'react';
 import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-type Tone = 'yeonji' | 'night' | 'star';
+type Tone = 'saju' | 'night' | 'star' | 'tarot';
 
 /** 오프닝 그림의 하늘, 금빛 구름, 은하수로 만든 배경 (design/backgrounds/build.py) */
 const BACKDROPS = {
-  yeonji: { image: require('../../assets/bg/saju.webp'), color: '#4f1224' },
+  saju: { image: require('../../assets/bg/saju.webp'), color: '#4f1224' },
   night: { image: require('../../assets/bg/home.webp'), color: '#262a52' },
   star: { image: require('../../assets/bg/star.webp'), color: '#1b2450' },
+  tarot: { image: require('../../assets/bg/tarot.webp'), color: '#1f1c34' },
 } as const;
 
 export function Screen({
   children,
   footer,
-  tone = 'yeonji',
+  tone = 'saju',
   scroll = true,
 }: {
   children: ReactNode;

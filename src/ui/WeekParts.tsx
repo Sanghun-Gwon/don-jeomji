@@ -9,7 +9,7 @@ import { MAX_VARIATIONS } from '@/domain/weekly/sajuWeekly';
 import { useStore } from '@/state/store';
 import { C, F, TONE, type MethodTone } from './theme';
 
-/** 점법 홈(사주, 별자리)이 함께 쓰는 조각. 색만 점법의 톤을 따른다. */
+/** 점법 홈(사주, 별자리, 타로)이 함께 쓰는 조각. 색만 점법의 톤을 따른다. */
 
 /** 동행복권 모바일 웹. 번호를 넘겨 주는 공개 API가 없어 첫 화면만 연다. */
 const DHLOTTERY_URL = 'https://m.dhlottery.co.kr/';
@@ -139,7 +139,7 @@ export function AutoNote({ tone }: { tone: MethodTone }) {
   return (
     <View style={styles.autoBox}>
       <Text style={[styles.autoText, { color: TONE[tone].muted }]}>
-        점지 번호는 언제 어디서 사도 같아요. 길일과 명당은 자동(랜덤)으로 한 장 더 살 때 기운을 보태는 곳이에요.
+        점지 번호는 언제 어디서 사도 같아요. {tone === 'tarot' ? '명당은' : '길일과 명당은'} 자동(랜덤)으로 한 장 더 살 때 기운을 보태는 곳이에요.
       </Text>
     </View>
   );
@@ -161,10 +161,12 @@ export function StoreLink({ title, icon, tone }: { title: string; icon: ReactNod
   );
 }
 
+const FUN: Record<MethodTone, string> = { saju: '운세', star: '별점', tarot: '타로' };
+
 export function Disclaimer({ tone }: { tone: MethodTone }) {
   return (
     <Text style={[styles.disclaimer, { color: TONE[tone].faint }]}>
-      재미로 보는 {tone === 'star' ? '별점' : '운세'}입니다. 당첨 확률을 높이지 않으며, 복권 구매는 만 19세 이상만 할 수 있어요.
+      재미로 보는 {FUN[tone]}입니다. 당첨 확률을 높이지 않으며, 복권 구매는 만 19세 이상만 할 수 있어요.
     </Text>
   );
 }

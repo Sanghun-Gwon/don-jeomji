@@ -32,7 +32,7 @@ export default function HistoryScreen() {
   const sum = summarize(records, draws);
 
   return (
-    <Screen tone={method === 'star' ? 'star' : 'yeonji'} footer={<TabBar method={method} />}>
+    <Screen tone={method} footer={<TabBar method={method} />}>
       <Text style={styles.h1} accessibilityRole="header">기록</Text>
       <Text style={[styles.lead, { color: t.muted }]}>
         {sum.checked === 0
