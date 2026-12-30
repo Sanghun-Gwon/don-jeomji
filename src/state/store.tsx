@@ -13,7 +13,8 @@ import { currentRound } from '@/domain/weekly/round';
  *   회차가 바뀌면 새로 시작한다.
  */
 
-export type Method = 'saju' | 'star' | 'tarot';
+/** coin(엽전 던지기)은 번호만 주므로 week.method로는 고르지 않는다 */
+export type Method = 'saju' | 'star' | 'tarot' | 'coin';
 
 export interface WeekState {
   round: number;
@@ -22,6 +23,8 @@ export interface WeekState {
   variation: Partial<Record<Method, number>>;
   /** 점법별로 연 카드 */
   opened: Partial<Record<Method, boolean[]>>;
+  /** 이번 회차에 엽전을 처음 던질 때 정한 값. 아직 안 던졌으면 없다 */
+  coinSeed?: number;
 }
 
 interface Saved {
