@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { BirthInput } from '@/domain/types';
 import type { Birthday } from '@/domain/weekly/starWeekly';
+import type { Region } from '@/domain/stores/stores';
 import { currentRound } from '@/domain/weekly/round';
 
 /**
@@ -27,6 +28,8 @@ interface Saved {
   profile: BirthInput | null;
   /** 예전 버전에서 저장한 값에는 없다 */
   birthday?: Birthday | null;
+  /** 판매점을 찾을 때 고른 지역. 위치(좌표)는 저장하지 않는다 */
+  region?: Region | null;
   week: WeekState | null;
 }
 
@@ -36,7 +39,9 @@ interface Store {
   ready: boolean;
   profile: BirthInput | null;
   birthday: Birthday | null;
+  region: Region | null;
   week: WeekState;
+  setRegion: (r: Region | null) => void;
   setBirthday: (b: Birthday) => void;
   setProfile: (p: BirthInput) => void;
   clearProfile: () => void;
@@ -91,8 +96,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ready,
       profile: saved.profile,
       birthday: saved.birthday ?? null,
+      region: saved.region ?? null,
       week,
-      setProfile: (profile) => 
+      setRegion: (region) => persist((s) => ({ ...s, region })),
+      setProfile: (profile) =>
         persist((s) => {
           const w = weekOf(s, round);
           // 생일을 따로 넣지 않았으면 별자리도 이 생년월일을 따르므로 함께 새로 시작한다.
