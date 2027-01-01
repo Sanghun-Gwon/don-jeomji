@@ -7,12 +7,13 @@ import { C, F, TONE } from './theme';
 const ART = {
   saju: { front: require('../../assets/cards/front-saju.webp'), back: require('../../assets/cards/back-saju.webp') },
   star: { front: require('../../assets/cards/front-star.webp'), back: require('../../assets/cards/back-star.webp') },
+  tarot: { front: require('../../assets/cards/front-star.webp'), back: require('../../assets/cards/back-coin.webp') },
   coin: { front: require('../../assets/cards/front-star.webp'), back: require('../../assets/cards/back-coin.webp') },
 };
 
 /**
  * 번호 카드: 눌러서 뒤집으면 달 위에 번호가 뜬다.
- * 아래 도장은 사주와 엽전은 번호의 오행, 별자리는 그 번호를 고른 까닭.
+ * 아래 도장은 사주와 엽전은 번호의 오행, 별자리와 타로는 그 번호를 고른 까닭.
  */
 export function NumberCard({
   n, han, color, open, index, onToggle, look = 'saju',
@@ -41,7 +42,7 @@ export function NumberCard({
     <Pressable
       onPress={press}
       accessibilityRole="button"
-      accessibilityLabel={open ? `${n}번, ${STAR_TAG[han] ?? `${han} 기운`}` : `${index + 1}번째 카드 열기`}
+      accessibilityLabel={open ? `${n}번, ${TAG_NAME[han] ?? `${han} 기운`}` : `${index + 1}번째 카드 열기`}
       style={styles.wrap}
     >
       <Animated.View style={[styles.face, styles.back, { transform: [{ perspective: 800 }, { rotateY: back }] }]}>
@@ -57,7 +58,7 @@ export function NumberCard({
   );
 }
 
-const STAR_TAG: Record<string, string> = { 月: '달 모양의 수', 星: '별의 수' };
+const TAG_NAME: Record<string, string> = { 月: '달 모양의 수', 星: '별의 수', 牌: '카드의 수' };
 
 const styles = StyleSheet.create({
   wrap: {

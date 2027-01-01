@@ -5,6 +5,7 @@ import { ELEMENT_COLOR, ELEMENT_HAN, ELEMENT_KO } from '@/domain/constants';
 import { cardinalFromKo, type Cardinal } from '@/domain/stores/geo';
 import { currentRound } from '@/domain/weekly/round';
 import { sajuWeekly } from '@/domain/weekly/sajuWeekly';
+import { isTarotPicks, tarotWeekly } from '@/domain/weekly/tarotWeekly';
 import { ZODIAC_DIRECTION, ZODIAC_ELEMENT_LABEL, type ZodiacElement } from '@/domain/zodiac/sunSign';
 import { useStore } from '@/state/store';
 import { useSaju } from '@/state/useSaju';
@@ -15,11 +16,13 @@ import { Paper } from '@/ui/Paper';
 import { Screen } from '@/ui/Screen';
 import { StoreSection, WherePanel } from '@/ui/StoreList';
 import { TabBar } from '@/ui/TabBar';
-import { C, F, STAR, TONE, type MethodTone } from '@/ui/theme';
+import { C, F, STAR, TAROT_INK, TONE, type MethodTone } from '@/ui/theme';
 
 /** 명당. 점법에 따라 색과 기준 방향이 바뀐다. */
 export default function StoresScreen() {
-  return useMethod() === 'star' ? <StarStores /> : <SajuStores />;
+  const method = useMethod();
+  if (method === 'tarot') return <TarotStores />;
+  return method === 'star' ? <StarStores /> : <SajuStores />;
 }
 
 /** 사주: 부족한 오행의 방위 */
@@ -76,6 +79,29 @@ function StarStores() {
   );
 }
 
+/** 타로: '이번 주' 자리에 뽑은 카드의 원소 방위 */
+function TarotStores() {
+  const { week } = useStore();
+  const info = useMemo(() => currentRound(), []);
+  if (!isTarotPicks(week.tarot)) return <Redirect href="/tarot" />;
+  const { cards, direction } = tarotWeekly(week.tarot, info.round);
+  const last = cards[cards.length - 1];
+  const wind = ELEMENT_WIND[last.element];
+  return (
+    <Found
+      tone="tarot"
+      round={info.round}
+      direction={direction}
+      title={`카드가 가리키는 명당은\n${direction}입니다`}
+      lead={`이번 주 자리에 나온 ${last.name} 카드는 ${ZODIAC_ELEMENT_LABEL[last.element]} 원소라 ${wind} ${direction}이 길해요. ${direction} 판매점을 먼저 모셨어요.`}
+      luckyTag={`${direction} · ${wind} 곳`}
+      color={TAROT_INK}
+      labels={{ north: '北 물', east: '東 공기', south: '南 불', west: '西 흙' }}
+      center="牌"
+    />
+  );
+}
+
 const ELEMENT_WIND: Record<ZodiacElement, string> = {
   fire: '볕이 드는', earth: '해가 땅에 드는', air: '바람이 오는', water: '물이 깊은',
 };
@@ -102,7 +128,7 @@ function Found({
   const shared = { luckyTag, tagColor: color, showDistance: mode === 'position', tone };
 
   return (
-    <Screen tone={tone === 'star' ? 'star' : 'yeonji'} footer={<TabBar method={tone} />}>
+    <Screen tone={tone} footer={<TabBar method={tone} />}>
       <Text style={[styles.kicker, { color: t.muted }]}>제{round}회 · {place}</Text>
       <Text style={styles.h1} accessibilityRole="header">{title}</Text>
       <Text style={[styles.lead, { color: t.muted }]}>{lead}</Text>

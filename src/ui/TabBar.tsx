@@ -16,6 +16,11 @@ const TABS: Record<MethodTone, { name: string; href: Href }[]> = {
     { name: '기록', href: '/history' },
     { name: '내 별자리', href: '/birthday' },
   ],
+  tarot: [
+    { name: '점지', href: '/tarot' },
+    { name: '명당', href: '/stores' },
+    { name: '기록', href: '/history' },
+  ],
 };
 
 /** 보고 있는 점법의 탭. 점지와 마지막 탭이 점법을 따라간다. */

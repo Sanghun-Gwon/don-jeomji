@@ -23,6 +23,7 @@ export function useStar(): { birthday: Birthday | null; sign: SunSign | null; lo
 /** 명당·기록처럼 점법이 함께 쓰는 화면이 따를 점법 */
 export function useMethod(): MethodTone {
   const { week, profile, birthday } = useStore();
-  if (week.method === 'saju' || week.method === 'star') return week.method;
-  return !profile && birthday ? 'star' : 'saju';
+  if (week.method && week.method !== 'coin') return week.method;
+  // 새 회차라 아직 안 골랐으면 넣어 둔 정보를 따르고, 넣은 것이 없으면 아무것도 묻지 않는 타로로 둔다.
+  return profile ? 'saju' : birthday ? 'star' : 'tarot';
 }

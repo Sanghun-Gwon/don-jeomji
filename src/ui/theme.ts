@@ -25,7 +25,7 @@ export const F = {
   body: 'GowunDodum_400Regular',
 } as const;
 
-/** 점법별 톤. 사주=연지, 별자리=남청 밤하늘 (시안 '이번 주 번호', '이번 주 별자리 번호') */
+/** 점법별 톤. 사주=연지, 별자리=남청 밤하늘, 타로=먹빛과 금박 (시안 '이번 주 번호', '이번 주 별자리 번호') */
 export const TONE = {
   saju: {
     deep: C.night, muted: C.muted, faint: C.faint,
@@ -41,9 +41,19 @@ export const TONE = {
     cell: 'rgba(195,207,240,0.08)', cellLine: 'rgba(195,207,240,0.2)',
     panel: 'rgba(7,12,38,0.6)', bar: 'rgba(9,14,42,0.72)',
   },
+  tarot: {
+    deep: '#17132a', muted: '#ddd0c4', faint: '#c4b8b8',
+    chip: 'rgba(239,210,154,0.12)', chipLine: 'rgba(239,210,154,0.32)',
+    btnLine: 'rgba(239,210,154,0.45)',
+    cell: 'rgba(239,210,154,0.08)', cellLine: 'rgba(239,210,154,0.2)',
+    panel: 'rgba(18,14,34,0.62)', bar: 'rgba(16,13,30,0.76)',
+  },
 } as const;
 
 export type MethodTone = keyof typeof TONE;
+
+/** 타로 화면의 도장과 나침반 */
+export const TAROT_INK = '#6b3d6e';
 
 /** 별자리 화면의 남청 */
 export const STAR = { sky: '#142060', cardBack: '#17225a', ink: '#121a3f', blue: '#24466b', bright: '#2c4f9e' } as const;

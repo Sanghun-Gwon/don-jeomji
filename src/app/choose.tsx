@@ -14,7 +14,6 @@ interface Way {
   name: string;
   tag: string;
   desc: string;
-  ready: boolean;
   /** 오프닝 그림에서 잘라 낸 장면 */
   art: ImageSourcePropType;
   /** 글자 아래에 까는 어둠의 색 (r,g,b) */
@@ -29,17 +28,17 @@ export default function ChooseScreen() {
   const isOpened = (m: Method) => (week.opened[m] ?? []).some(Boolean);
   const ways: Way[] = [
     {
-      key: 'saju', name: '사주', tag: '태어난 때의 여덟 글자', desc: '오행과 일진으로 번호와 명당까지', ready: true,
+      key: 'saju', name: '사주', tag: '태어난 때의 여덟 글자', desc: '오행과 일진으로 번호와 명당까지',
       art: require('@/assets/bg/card-saju.webp'), shade: '58,10,24',
     },
     {
       key: 'star', name: '별자리',
       tag: sign ? `${sign.name} · ${ZODIAC_ELEMENT_LABEL[sign.element]}` : '생일이 가리키는 별',
-      desc: '이번 주 별의 흐름과 달 모양으로', ready: true,
+      desc: '이번 주 별의 흐름과 달 모양으로',
       art: require('@/assets/bg/card-star.webp'), shade: '18,26,70',
     },
     {
-      key: 'tarot', name: '타로', tag: '카드 석 장을 뽑아', desc: '지금 끌리는 카드가 번호를 정해요', ready: false,
+      key: 'tarot', name: '타로', tag: '카드 석 장을 뽑아', desc: '지금 끌리는 카드가 번호를 정해요',
       art: require('@/assets/bg/card-tarot.webp'), shade: '30,28,62',
     },
   ];
@@ -50,6 +49,7 @@ export default function ChooseScreen() {
     if (m === 'saju') router.push(profile ? '/saju' : '/input');
     // 별자리는 생일만 있으면 되고, 사주를 이미 넣었으면 묻지 않는다.
     if (m === 'star') router.push(birthday || loading ? '/star' : '/birthday');
+    if (m === 'tarot') router.push('/tarot');
   }
 
   return (
@@ -65,24 +65,22 @@ export default function ChooseScreen() {
       <View style={styles.list}>
         {ways.map((w) => {
           const on = week.method === w.key;
-          const status = !w.ready
-            ? '준비 중'
-            : w.key === 'saju' && !profile ? '태어난 때를 알려 주세요'
+          const status = w.key === 'saju' && !profile ? '태어난 때를 알려 주세요'
             : w.key === 'star' && !birthday && !loading ? '생일만 알려 주세요'
+            : w.key === 'tarot' && !week.tarot ? '카드 석 장을 골라 주세요'
             : isOpened(w.key) ? '이번 주 번호 받음' : '아직 안 열어봤어요';
           return (
             <Pressable
               key={w.key}
-              disabled={!w.ready}
               onPress={() => go(w.key)}
               accessibilityRole="button"
-              accessibilityState={{ selected: on, disabled: !w.ready }}
+              accessibilityState={{ selected: on }}
               accessibilityLabel={`${w.name}, ${w.desc}, ${status}`}
               style={[styles.card, { borderColor: on ? C.gold : 'rgba(217,178,95,0.4)' }]}
             >
               <Image source={w.art} resizeMode="cover" style={styles.art} accessible={false} />
               <LinearGradient
-                colors={w.ready ? [`rgba(${w.shade},0.95)`, `rgba(${w.shade},0.8)`, `rgba(${w.shade},0)`] : [`rgba(${w.shade},0.96)`, `rgba(${w.shade},0.86)`, `rgba(${w.shade},0.35)`]}
+                colors={[`rgba(${w.shade},0.95)`, `rgba(${w.shade},0.8)`, `rgba(${w.shade},0)`]}
                 locations={[0, 0.5, 0.86]}
                 start={{ x: 0, y: 0.5 }}
                 end={{ x: 1, y: 0.5 }}

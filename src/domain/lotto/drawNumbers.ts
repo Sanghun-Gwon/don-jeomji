@@ -19,23 +19,24 @@ export function profileWeights(profile: ElementProfile): Record<Element, number>
 
 /**
  * 오행 가중 무복원 샘플링으로 1~45 중 6개 추출.
- * 항상 6개, 중복 없음, 오름차순 보장. 같은 seed + weights → 같은 결과.
- * weights는 오행별 값 또는 번호별 함수.
+ * 기본 6개, 중복 없음, 오름차순 보장. 같은 seed + weights → 같은 결과.
+ * weights는 오행별 값 또는 번호별 함수. count개를 뽑고, exclude의 번호는 뽑지 않는다.
  */
 export function weightedDraw(
   seed: number,
   weights: Record<Element, number> | ((n: number) => number),
+  { count = 6, exclude = [] }: { count?: number; exclude?: number[] } = {},
 ): LottoResult {
   const weightOf = typeof weights === 'function' ? weights : (n: number) => weights[numberToElement(n)];
   const rng = mulberry32(seed);
 
   const candidates: number[] = [];
-  for (let n = 1; n <= 45; n++) candidates.push(n);
+  for (let n = 1; n <= 45; n++) if (!exclude.includes(n)) candidates.push(n);
   const candWeight = candidates.map((n) => Math.max(weightOf(n), 0.01));
 
   const picked: number[] = [];
 
-  for (let k = 0; k < 6; k++) {
+  for (let k = 0; k < count; k++) {
     const totalW = candWeight.reduce((s, x) => s + x, 0);
     let r = rng() * totalW;
     let idx = 0;

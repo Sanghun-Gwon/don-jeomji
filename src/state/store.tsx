@@ -27,6 +27,8 @@ export interface WeekState {
   opened: Partial<Record<Method, boolean[]>>;
   /** 이번 회차에 엽전을 처음 던질 때 정한 값. 아직 안 던졌으면 없다 */
   coinSeed?: number;
+  /** 이번 회차에 고른 타로 카드 석 장의 번호, 고른 순서대로. 아직 안 골랐으면 없다 */
+  tarot?: number[];
 }
 
 interface Saved {
