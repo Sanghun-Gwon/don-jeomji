@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { PICKS, SPOTS } from '@/domain/tarot/cards';
 import { newCoinSeed } from '@/domain/weekly/coinWeekly';
 import { shuffledDeck } from '@/domain/weekly/tarotWeekly';
@@ -8,27 +8,31 @@ import { TarotBack, tarotHeight } from './TarotCard';
 import { cardWidth, MAT_RATIO, SHUFFLE_STEPS, STACKED, tarotTracks } from './tarotTracks';
 import { C, F, TONE } from './theme';
 
-const MAT = require('../../assets/tarot/mat.webp');
+/** 판의 구름 위에서도 글자가 읽히게 단추 밑에 까는 색 */
+const DARK = 'rgba(38,10,22,0.82)';
 const SHUFFLE_MS = 3600;
 const LIFT = 12;
 
-type Phase = 'stacked' | 'shuffling' | 'laid';
+type Phase = 'shuffling' | 'laid';
 
-/** 타로판. 모아 둔 카드를 섞으면 판에 깔리고, 그중 석 장을 고른다. 펼치기 전에는 다시 눌러 빼거나 다시 섞을 수 있다. */
+/** 타로판. 열리자마자 모아 둔 카드를 섞어 판에 깔고, 그중 석 장을 고른다. 펼치기 전에는 다시 눌러 빼거나 다시 섞을 수 있다. */
 export function TarotSpread({ onDone }: { onDone: (picks: number[]) => void }) {
   const [width, setWidth] = useState(0);
-  const [phase, setPhase] = useState<Phase>('stacked');
+  const [phase, setPhase] = useState<Phase>('shuffling');
   const [deck, setDeck] = useState<number[]>([]);
   const [chosen, setChosen] = useState<number[]>([]);
   const t = useRef(new Animated.Value(0)).current;
   const alive = useRef(true);
   useEffect(() => {
     alive.current = true;
+    shuffle(false);
     return () => {
       alive.current = false;
       t.stopAnimation();
     };
-  }, [t]);
+    // 처음 한 번만 저절로 섞는다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const cardW = cardWidth(width);
   const cardH = tarotHeight(cardW);
@@ -42,8 +46,8 @@ export function TarotSpread({ onDone }: { onDone: (picks: number[]) => void }) {
     [t, width],
   );
 
-  async function shuffle() {
-    if (phase === 'shuffling') return;
+  /** again: 깔린 카드를 거두어 다시 섞는다 */
+  async function shuffle(again: boolean) {
     setPhase('shuffling');
     setChosen([]);
     setDeck(shuffledDeck(newCoinSeed()));
@@ -61,7 +65,7 @@ export function TarotSpread({ onDone }: { onDone: (picks: number[]) => void }) {
       Animated.timing(t, { toValue: 1, duration: SHUFFLE_MS, ...native }).start(({ finished }) => finished && alive.current && setPhase('laid'));
     };
     // 이미 깔려 있으면 깔던 순서를 거꾸로 돌려 한 벌로 거둔 다음 섞는다.
-    if (phase === 'laid') Animated.timing(t, { toValue: STACKED, duration: 600, ...native }).start(({ finished }) => finished && alive.current && mix());
+    if (again) Animated.timing(t, { toValue: STACKED, duration: 600, ...native }).start(({ finished }) => finished && alive.current && mix());
     else mix();
   }
 
@@ -75,7 +79,6 @@ export function TarotSpread({ onDone }: { onDone: (picks: number[]) => void }) {
   return (
     <>
       <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={styles.mat}>
-        <Image source={MAT} resizeMode="stretch" style={styles.cloth} accessible={false} />
         {width > 0 && moves.map((transform, i) => {
           const at = chosen.indexOf(i);
           const on = at >= 0;
@@ -107,7 +110,7 @@ export function TarotSpread({ onDone }: { onDone: (picks: number[]) => void }) {
             ))}
           </View>
           <View style={styles.row}>
-            <Pressable onPress={shuffle} accessibilityRole="button" style={[styles.btn, styles.again]}>
+            <Pressable onPress={() => shuffle(true)} accessibilityRole="button" style={[styles.btn, styles.again]}>
               <Text style={[styles.btnText, { color: C.hanji }]}>다시 섞기</Text>
             </Pressable>
             <Pressable
@@ -123,9 +126,9 @@ export function TarotSpread({ onDone }: { onDone: (picks: number[]) => void }) {
         </>
       ) : (
         <View style={styles.row}>
-          <Pressable onPress={shuffle} disabled={phase === 'shuffling'} accessibilityRole="button" style={[styles.btn, styles.gold, phase === 'shuffling' && styles.off]}>
-            <Text style={[styles.btnText, phase === 'shuffling' && { color: C.hanji }]}>{phase === 'shuffling' ? '섞는 중…' : '카드 섞기'}</Text>
-          </Pressable>
+          <View style={[styles.btn, styles.gold, styles.off]} accessibilityLiveRegion="polite">
+            <Text style={[styles.btnText, { color: C.hanji }]}>섞는 중…</Text>
+          </View>
         </View>
       )}
     </>
@@ -133,8 +136,7 @@ export function TarotSpread({ onDone }: { onDone: (picks: number[]) => void }) {
 }
 
 const styles = StyleSheet.create({
-  mat: { marginTop: 14, width: '100%', aspectRatio: 1 / MAT_RATIO, borderRadius: 14, overflow: 'hidden' },
-  cloth: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
+  mat: { marginTop: 4, width: '100%', aspectRatio: 1 / MAT_RATIO },
   card: { position: 'absolute' },
   face: {
     flex: 1,
@@ -150,12 +152,12 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8, marginTop: 10 },
   spot: {
     flex: 1, textAlign: 'center', paddingVertical: 7, borderRadius: 8, borderWidth: 1, borderColor: TONE.tarot.cellLine,
-    fontFamily: F.body, fontSize: 14, color: TONE.tarot.muted, overflow: 'hidden',
+    fontFamily: F.body, fontSize: 14, color: TONE.tarot.muted, backgroundColor: DARK, overflow: 'hidden',
   },
   spotOn: { borderColor: C.gold, color: C.gold },
   btn: { height: 52, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  again: { flex: 1, borderWidth: 1, borderColor: TONE.tarot.btnLine },
+  again: { flex: 1, borderWidth: 1, borderColor: TONE.tarot.btnLine, backgroundColor: DARK },
   gold: { flex: 2, backgroundColor: C.gold },
-  off: { backgroundColor: 'rgba(239,210,154,0.14)' },
+  off: { backgroundColor: DARK, borderWidth: 1, borderColor: TONE.tarot.cellLine },
   btnText: { fontFamily: F.body, fontSize: 17, color: TONE.tarot.deep },
 });

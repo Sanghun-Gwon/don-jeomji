@@ -17,22 +17,28 @@ export function Screen({
   footer,
   tone = 'saju',
   scroll = true,
+  backdrop,
 }: {
   children: ReactNode;
   footer?: ReactNode;
   tone?: Tone;
   scroll?: boolean;
+  /** 탭 위쪽 화면에 고정해 까는 그림. 글과 함께 움직이지 않는다 */
+  backdrop?: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
   const pad = { paddingTop: insets.top + 12, paddingBottom: footer ? 16 : insets.bottom + 24 };
   return (
     <View style={[styles.root, { backgroundColor: BACKDROPS[tone].color }]}>
       <Image source={BACKDROPS[tone].image} resizeMode="cover" style={styles.backdrop} accessible={false} />
-      {scroll ? (
-        <ScrollView contentContainerStyle={[styles.content, pad]}>{children}</ScrollView>
-      ) : (
-        <View style={[styles.content, styles.fill, pad]}>{children}</View>
-      )}
+      <View style={styles.fill}>
+        {backdrop && <View style={styles.fixed}><View style={styles.column}>{backdrop}</View></View>}
+        {scroll ? (
+          <ScrollView contentContainerStyle={[styles.content, pad]}>{children}</ScrollView>
+        ) : (
+          <View style={[styles.content, styles.fill, pad]}>{children}</View>
+        )}
+      </View>
       {footer}
     </View>
   );
@@ -42,5 +48,7 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   backdrop: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
   fill: { flex: 1 },
+  fixed: { ...StyleSheet.absoluteFill, alignItems: 'center' },
+  column: { flex: 1, width: '100%', maxWidth: 480 },
   content: { paddingHorizontal: 20, width: '100%', maxWidth: 480, alignSelf: 'center' },
 });

@@ -6,6 +6,8 @@ import type { ImageSourcePropType } from 'react-native';
 export const TAROT_ART: Record<number, ImageSourcePropType | undefined> = {
   0: require('../../assets/tarot/00.webp'),
   1: require('../../assets/tarot/01.webp'),
+  2: require('../../assets/tarot/02.webp'),
+  3: require('../../assets/tarot/03.webp'),
 };
 export const TAROT_BLANK: ImageSourcePropType | null = require('../../assets/tarot/blank.webp');
 export const TAROT_BACK: ImageSourcePropType = require('../../assets/tarot/back.webp');

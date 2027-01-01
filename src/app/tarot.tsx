@@ -13,6 +13,8 @@ import { Paper } from '@/ui/Paper';
 import { Screen } from '@/ui/Screen';
 import { TabBar } from '@/ui/TabBar';
 import { TarotFlip, TarotFront } from '@/ui/TarotCard';
+import { TarotMat } from '@/ui/TarotMat';
+import { TarotScene } from '@/ui/TarotScene';
 import { TarotSpread } from '@/ui/TarotSpread';
 import { C, F, TAROT_INK, TONE } from '@/ui/theme';
 import { AutoNote, CardActions, Disclaimer, StoreLink } from '@/ui/WeekParts';
@@ -25,6 +27,8 @@ export default function TarotHome() {
   const info = useMemo(() => currentRound(), []);
   // 방금 골랐을 때만 카드가 차례로 뒤집힌다.
   const [fresh, setFresh] = useState(false);
+  // 무녀 장면에서 섞기를 누르면 타로판으로 넘어간다.
+  const [onMat, setOnMat] = useState(false);
   const variation = week.variation.tarot ?? 0;
   const opened = week.opened.tarot ?? CLOSED;
   const picks = isTarotPicks(week.tarot) ? week.tarot : null;
@@ -44,9 +48,8 @@ export default function TarotHome() {
     }, [week.method, updateWeek]),
   );
 
-  return (
-    // 고르기와 결과는 길이가 달라, 바뀔 때 맨 위에서 다시 시작한다.
-    <Screen key={result ? 'result' : 'pick'} tone="tarot" footer={<TabBar method="tarot" />}>
+  const head = (
+    <>
       <View style={styles.header}>
         <Pressable onPress={() => router.dismissTo('/choose')} accessibilityRole="button" accessibilityLabel="홈, 점법 고르기" style={styles.brandRow}>
           <Coin size={34} />
@@ -57,6 +60,21 @@ export default function TarotHome() {
         </Pressable>
       </View>
       <Text style={styles.round}>제{info.round}회 · {info.drawDate.getMonth() + 1}월 {info.drawDate.getDate()}일(토) 추첨</Text>
+    </>
+  );
+
+  if (!result && !onMat) {
+    return (
+      <Screen key="scene" tone="tarot" scroll={false} footer={<TabBar method="tarot" />}>
+        <TarotScene onShuffle={() => setOnMat(true)}>{head}</TarotScene>
+      </Screen>
+    );
+  }
+
+  return (
+    // 고르기와 결과는 길이가 달라, 바뀔 때 맨 위에서 다시 시작한다.
+    <Screen key={result ? 'result' : 'pick'} tone="tarot" backdrop={result ? undefined : <TarotMat />} footer={<TabBar method="tarot" />}>
+      {head}
 
       {result ? (
         <>
@@ -119,7 +137,7 @@ export default function TarotHome() {
         </>
       ) : (
         <>
-          <Text style={styles.h1} accessibilityRole="header">카드를 섞고{'\n'}석 장을 고르세요</Text>
+          <Text style={styles.h1} accessibilityRole="header">끌리는 카드{'\n'}석 장을 고르세요</Text>
           <Text style={styles.lead}>펼친 카드는 추첨일까지 바뀌지 않아요.</Text>
           <TarotSpread
             onDone={(tarot) => {
@@ -129,7 +147,8 @@ export default function TarotHome() {
           />
         </>
       )}
-      <Disclaimer tone="tarot" />
+      {/* 판 그림 위에서는 작은 글씨가 안 읽혀, 번호가 나오는 결과에만 둔다 */}
+      {result && <Disclaimer tone="tarot" />}
     </Screen>
   );
 }
@@ -182,7 +201,7 @@ const styles = StyleSheet.create({
   brand: { fontFamily: F.title, fontSize: 24, color: C.hanji, letterSpacing: 1 },
   pill: { height: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1, borderColor: T.btnLine, backgroundColor: T.panel, justifyContent: 'center' },
   pillText: { fontFamily: F.body, fontSize: 14, color: T.muted },
-  round: { fontFamily: F.body, fontSize: 14, color: T.muted, marginTop: 14 },
+  round: { fontFamily: F.body, fontSize: 14, color: T.muted, marginTop: 14, textShadowColor: 'rgba(14,12,30,0.9)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 0 } },
   h1: { fontFamily: F.title, fontSize: 34, lineHeight: 39, color: C.cream, marginTop: 6 },
   lead: { fontFamily: F.body, fontSize: 15, lineHeight: 22, color: T.muted, marginTop: 8 },
   picked: { flexDirection: 'row', gap: 10, marginTop: 18, minHeight: 210 },

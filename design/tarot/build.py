@@ -2,7 +2,7 @@
 
   python3 design/tarot/build.py <원본 폴더> <엽전 원본.png>     (Pillow, numpy 필요)
 
-원본 폴더의 파일 이름은 두 자리 카드 번호로 시작한다: 00-fool.png … 21-world.png, 뒷면은 back.png.
+원본 폴더의 파일 이름은 두 자리 카드 번호로 시작한다: 00-fool.png … 21-world.png, 뒷면은 back.png, 섞기 전 장면은 scene-shuffle.png, 타로판은 mat.png.
 그림이 새로 오면 폴더에 넣고 다시 실행하면 된다. 앱이 읽는 목록(src/ui/tarotArt.ts)도 여기서 만든다.
 """
 import sys
@@ -86,7 +86,7 @@ def to_image(a):
 
 
 art = {}
-for p in sorted(SRC.glob("*.png")):
+for p in [*sorted(SRC.glob("[0-2][0-9]-*.png")), *SRC.glob("back.png")]:
     key = "back" if p.stem == "back" else p.stem[:2]
     art[key] = load(p)
     save(art[key], key)
@@ -112,29 +112,11 @@ if "back" not in art:
     save(im.convert("RGB"), "back")
 
 
-def mat(w=880, h=968):
-    """카드를 까는 판: 연지빛 벨벳에 금실 테두리와 달 고리"""
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    rng = np.random.default_rng(11)
-    n = np.zeros((h, w), np.float32)
-    for cell, amp in [(240, 0.45), (90, 0.3), (30, 0.1), (3, 0.1), (1.5, 0.08)]:
-        a = Image.fromarray(rng.random((int(h / cell) + 3, int(w / cell) + 3)).astype(np.float32))
-        n += amp * np.asarray(a.resize((w, h), Image.BICUBIC))
-    n -= n.mean()
-    d = np.hypot((xx - w / 2) / w, (yy - h / 2) / h)
-    a = np.array([0.36, 0.1, 0.19]) * (1.12 - 1.0 * d[..., None]) * (1 + n[..., None] * 1.1)
-    edge = np.minimum(np.minimum(xx, w - 1 - xx), np.minimum(yy, h - 1 - yy))
-    r = np.hypot(xx - w / 2, yy - h / 2)
-    ang = np.arctan2(yy - h / 2, xx - w / 2)
-    thread = lambda v, at, s: np.exp(-(((v - at) / s) ** 2))
-    k = np.maximum(thread(edge, 13, 2.6), thread(edge, 24, 1.1) * 0.8)
-    rays = smooth(np.cos(ang * 22), 0.93, 1) * smooth(r, 292, 300) * (1 - smooth(r, 338, 350))
-    k = np.maximum(k, 0.6 * np.clip(thread(r, 280, 2) + thread(r, 362, 1.4) + rays, 0, 1))
-    k = np.clip(k * (0.85 + n * 1.6), 0, 1)[..., None]
-    return to_image(a * (1 - k) + np.array([0.85, 0.68, 0.42]) * k)
-
-
-save(mat(), "mat")
+# 타로판: 위아래 장식은 그대로, 벨벳뿐인 가운데는 따로 잘라 화면 길이에 맞춰 늘인다 (src/ui/TarotMat.tsx)
+m = Image.open(SRC / "mat.png").convert("RGB")
+for name, y0, y1 in [("top", 0, 560), ("mid", 560, 1000), ("bottom", 1000, 1672)]:
+    save(m.crop((0, y0, 941, y1)), f"mat-{name}")
+save(Image.open(SRC / "scene-shuffle.png").convert("RGB"), "scene")
 
 ids = sorted(int(k) for k in art if k != "back")
 blank = "require('../../assets/tarot/blank.webp')" if len(ids) < 22 else "null"

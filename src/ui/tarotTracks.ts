@@ -15,7 +15,7 @@ export interface Slot { x: number; y: number; turn: number }
 const COUNT = 60;
 export const SHUFFLE_STEPS = Array.from({ length: COUNT + 1 }, (_, i) => i / COUNT);
 
-/** 판의 세로 ÷ 가로 (assets/tarot/mat.webp의 비율) */
+/** 카드가 움직이는 자리의 세로 ÷ 가로 */
 export const MAT_RATIO = 1.1;
 
 /** 한 줄이 여덟 장을 넘지 않아야 겹쳐도 손가락으로 고를 수 있다 */
