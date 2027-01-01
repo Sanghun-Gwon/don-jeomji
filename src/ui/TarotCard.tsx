@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Image, Platform, StyleSheet, Text, View } from 'react-native';
 import { roman, type TarotCard } from '@/domain/tarot/cards';
@@ -24,6 +25,8 @@ export function TarotFront({ card, width }: { card: TarotCard; width: number }) 
         </View>
       )}
       <View style={styles.plate}>
+        {/* 이름 자리에 별이나 구름이 있는 그림에서도 글자가 읽히게 한다 */}
+        <LinearGradient colors={['rgba(16,16,34,0)', 'rgba(16,16,34,0.78)', 'rgba(16,16,34,0.78)', 'rgba(16,16,34,0)']} locations={[0, 0.3, 0.7, 1]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
         <Text allowFontScaling={false} numberOfLines={1} style={[styles.name, { fontSize: width * (big ? 0.062 : 0.09) }]}>
           {big ? card.name : roman(card.id)}
         </Text>
@@ -72,6 +75,5 @@ const styles = StyleSheet.create({
   han: { fontFamily: F.title, color: '#4a3020' },
   // 그림 아래의 빈자리
   plate: { position: 'absolute', top: '89.6%', height: '8.6%', left: '22%', right: '22%', alignItems: 'center', justifyContent: 'center' },
-  // 이름 자리가 어둡게 비어 있지 않은 그림 위에서도 읽히게
-  name: { fontFamily: F.title, color: C.gold, textShadowColor: 'rgba(10,10,24,0.95)', textShadowRadius: 5, textShadowOffset: { width: 0, height: 0 } },
+  name: { fontFamily: F.title, color: '#f0cf85' },
 });

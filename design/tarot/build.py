@@ -1,6 +1,6 @@
 """사용자가 만든 타로 그림을 앱에 넣을 크기로 줄이고, 아직 없는 그림은 임시로 채운다.
 
-  python3 design/tarot/build.py <원본 폴더> <엽전 원본.png>     (Pillow, numpy 필요)
+  python3 design/tarot/build.py <원본 폴더>     (Pillow, numpy 필요)
 
 원본 폴더의 파일 이름은 두 자리 카드 번호로 시작한다: 00-fool.png … 21-world.png, 뒷면은 back.png, 섞기 전 장면은 scene-shuffle.png, 타로판은 mat.png.
 그림이 새로 오면 폴더에 넣고 다시 실행하면 된다. 앱이 읽는 목록(src/ui/tarotArt.ts)도 여기서 만든다.
@@ -55,20 +55,14 @@ def sky():
     return a
 
 
-def framed(inner, art, back):
+def framed(inner, art):
     """첫 카드의 금테와 모서리 구름은 그대로 두고 가운데만 갈아 끼운다."""
     a = np.asarray(art, np.float32) / 255
-    if back:  # 이름 자리가 없도록 위쪽 절반을 뒤집어 붙인다
-        a = np.concatenate([a[: H // 2], a[: H // 2][::-1]])
     ex, ey = np.minimum(x, W - x), np.minimum(y, H - y)
     keep = 1 - smooth(np.minimum(ex, ey), 17, 21)
-    top = lambda d: 1 - smooth(np.hypot(ex / 122, d / 88), 0.86, 1.04)
-    keep = np.maximum(keep, top(y))
-    if back:
-        keep = np.maximum(keep, top(H - y))
-    else:
-        keep = np.maximum(keep, smooth(y, 853, 857))
-        keep = np.maximum(keep, 1 - smooth(np.hypot(ex / 108, (H - y) / 158), 0.9, 1.04))
+    keep = np.maximum(keep, 1 - smooth(np.hypot(ex / 122, y / 88), 0.86, 1.04))
+    keep = np.maximum(keep, smooth(y, 853, 857))
+    keep = np.maximum(keep, 1 - smooth(np.hypot(ex / 108, (H - y) / 158), 0.9, 1.04))
     return inner * (1 - keep[..., None]) + a * keep[..., None]
 
 
@@ -89,28 +83,14 @@ art = {}
 for p in [*sorted(SRC.glob("[0-2][0-9]-*.png")), *SRC.glob("back.png")]:
     key = "back" if p.stem == "back" else p.stem[:2]
     art[key] = load(p)
-    save(art[key], key)
+    # 뒷면은 작게만 쓰고 한꺼번에 22장이 깔리므로 더 줄인다.
+    save(art[key].resize((420, 630), Image.LANCZOS) if key == "back" else art[key], key)
 
 base = art["00"]
 if len([k for k in art if k != "back"]) < 22:
-    save(to_image(framed(moon(sky()), base, False)), "blank")
+    save(to_image(framed(moon(sky()), base)), "blank")
 else:
     (OUT / "blank.webp").unlink(missing_ok=True)
-
-if "back" not in art:
-    a = sky()
-    d = np.hypot(x - W / 2, y - H / 2)
-    a += (np.exp(-((d / 190) ** 2)) * 0.5)[..., None] * np.array([0.9, 0.62, 0.34])
-    ang = np.arctan2(y - H / 2, x - W / 2)
-    ray = smooth(np.cos(ang * 24), 0.9, 1) * smooth(d, 176, 184) * (1 - smooth(d, 232, 244))
-    line = np.clip(ray + np.exp(-(((d - 168) / 1.8) ** 2)) + np.exp(-(((d - 254) / 1.2) ** 2)), 0, 1)[..., None]
-    a = a * (1 - line) + np.array([0.83, 0.66, 0.4]) * line
-    im = to_image(framed(a, base, True)).convert("RGBA")
-    coin = Image.open(sys.argv[2]).convert("RGBA")
-    coin = coin.crop(coin.getchannel("A").point(lambda v: 255 * (v > 230)).getbbox()).resize((290, 290), Image.LANCZOS)
-    im.alpha_composite(coin, ((W - 290) // 2, (H - 290) // 2))
-    save(im.convert("RGB"), "back")
-
 
 # 타로판: 위아래 장식은 그대로, 벨벳뿐인 가운데는 따로 잘라 화면 길이에 맞춰 늘인다 (src/ui/TarotMat.tsx)
 m = Image.open(SRC / "mat.png").convert("RGB")

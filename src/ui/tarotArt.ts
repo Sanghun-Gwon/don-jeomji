@@ -11,6 +11,7 @@ export const TAROT_ART: Record<number, ImageSourcePropType | undefined> = {
   4: require('../../assets/tarot/04.webp'),
   5: require('../../assets/tarot/05.webp'),
   6: require('../../assets/tarot/06.webp'),
+  7: require('../../assets/tarot/07.webp'),
 };
 export const TAROT_BLANK: ImageSourcePropType | null = require('../../assets/tarot/blank.webp');
 export const TAROT_BACK: ImageSourcePropType = require('../../assets/tarot/back.webp');
