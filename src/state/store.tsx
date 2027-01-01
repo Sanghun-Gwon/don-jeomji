@@ -60,6 +60,7 @@ interface Store {
   setRegion: (r: Region | null) => void;
   setBirthday: (b: Birthday) => void;
   setProfile: (p: BirthInput) => void;
+  /** 사주와 별자리의 생년월일을 지운다. 기록, 타로, 엽전, 고른 지역은 그대로 둔다 */
   clearProfile: () => void;
   updateWeek: (fn: (w: WeekState) => WeekState) => void;
 }
@@ -131,7 +132,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         }),
       setBirthday: (birthday) =>
         persist((s) => ({ ...s, birthday, week: { ...resetMethods(weekOf(s, round), ['star']), method: 'star' } })),
-      clearProfile: () => persist((s) => ({ records: s.records, drawAlarm: s.drawAlarm, profile: null, birthday: null, week: null })),
+      clearProfile: () =>
+        persist((s) => {
+          const w = resetMethods(weekOf(s, round), ['saju', 'star']);
+          const method = w.method === 'saju' || w.method === 'star' ? null : w.method;
+          return { ...s, profile: null, birthday: null, week: { ...w, method } };
+        }),
       updateWeek: (fn) =>
         persist((s) => ({ ...s, week: fn(weekOf(s, round)) })),
     }),

@@ -134,7 +134,14 @@ export default function CoinScreen() {
             </View>
             {width > 0 && <CoinScatter t={fly} width={width} height={STAGE} cards={spots} cardSize={CARD_COIN} />}
           </View>
-          <CardActions tone="saju" method="coin" round={info.round} numbers={numbers} variation={variation} onNext={again} nextText="다시 던지기" busy={flying} />
+          <CardActions tone="saju" method="coin" round={info.round} numbers={numbers} variation={variation} onNext={again} nextText="다시 던지기" busy={flying}
+            share={{
+              tags: numbers.map((n) => ELEMENT_HAN[numberToElement(n)]),
+              colors: numbers.map((n) => ELEMENT_COLOR[numberToElement(n)]),
+              label: '엽전 던지기',
+              headline: '엽전 한 줌을 뿌려 운에 맡긴 번호예요.',
+            }}
+          />
         </>
       )}
 

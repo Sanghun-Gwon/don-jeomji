@@ -31,6 +31,12 @@ function bestLine(sign: SunSign, best: StarDay): string {
   return `남은 날 중에는 ${day} · ${DAY_PLANETS[w]}의 날`;
 }
 
+/** 도장이 번호의 오행이면 오행 색, 달이나 별이면 남청 */
+function tagColor(n: number, tag: string): string {
+  const el = numberToElement(n);
+  return tag === ELEMENT_HAN[el] ? ELEMENT_COLOR[el] : STAR.bright;
+}
+
 export default function StarHome() {
   const { week, updateWeek } = useStore();
   const { birthday, loading } = useStar();
@@ -94,14 +100,13 @@ export default function StarHome() {
                 {result.lotto.numbers.slice(row * 3, row * 3 + 3).map((n, j) => {
                   const i = row * 3 + j;
                   const tag = result.tags[i];
-                  const el = numberToElement(n);
                   return (
                     <NumberCard
                       key={`${variation}-${n}`}
                       look="star"
                       n={n}
                       han={tag}
-                      color={tag === ELEMENT_HAN[el] ? ELEMENT_COLOR[el] : STAR.bright}
+                      color={tagColor(n, tag)}
                       open={opened[i]}
                       index={i}
                       onToggle={() => setOpened(opened.map((o, k) => (k === i ? !o : o)))}
@@ -117,6 +122,12 @@ export default function StarHome() {
             round={info.round}
             numbers={result.lotto.numbers}
             variation={variation}
+            share={{
+              tags: result.tags,
+              colors: result.lotto.numbers.map((n, i) => tagColor(n, result.tags[i])),
+              label: '이번 주 별점',
+              headline: `${result.headline}\n${result.advice}`,
+            }}
             onOpenAll={() => setOpened(opened.map(() => true))}
             onNext={nextCombo}
           />

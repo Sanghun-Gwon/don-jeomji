@@ -1,15 +1,8 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef } from 'react';
 import { AccessibilityInfo, Animated, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { NUMBER_ART } from './numberArt';
 import { C, F, TONE } from './theme';
-
-/** 무녀가 든 카드처럼 밤하늘에 금테를 두른 그림 (design/coin/build.py) */
-const ART = {
-  saju: { front: require('../../assets/cards/front-saju.webp'), back: require('../../assets/cards/back-saju.webp') },
-  star: { front: require('../../assets/cards/front-star.webp'), back: require('../../assets/cards/back-star.webp') },
-  tarot: { front: require('../../assets/cards/front-star.webp'), back: require('../../assets/cards/back-coin.webp') },
-  coin: { front: require('../../assets/cards/front-star.webp'), back: require('../../assets/cards/back-coin.webp') },
-};
 
 /**
  * 번호 카드: 눌러서 뒤집으면 달 위에 번호가 뜬다.
@@ -17,7 +10,7 @@ const ART = {
  */
 export function NumberCard({
   n, han, color, open, index, onToggle, look = 'saju',
-}: { n: number; han: string; color: string; look?: keyof typeof ART; open: boolean; index: number; onToggle: () => void }) {
+}: { n: number; han: string; color: string; look?: keyof typeof NUMBER_ART; open: boolean; index: number; onToggle: () => void }) {
   const flip = useRef(new Animated.Value(open ? 1 : 0)).current;
   const reduce = useRef(false);
 
@@ -46,11 +39,11 @@ export function NumberCard({
       style={styles.wrap}
     >
       <Animated.View style={[styles.face, styles.back, { transform: [{ perspective: 800 }, { rotateY: back }] }]}>
-        <Image source={ART[look].back} resizeMode="cover" style={styles.fill} accessible={false} />
+        <Image source={NUMBER_ART[look].back} resizeMode="cover" style={styles.fill} accessible={false} />
         <Text style={[styles.backText, look !== 'saju' && { color: TONE.star.muted }]}>눌러서 열기</Text>
       </Animated.View>
       <Animated.View style={[styles.face, { transform: [{ perspective: 800 }, { rotateY: front }] }]}>
-        <Image source={ART[look].front} resizeMode="cover" style={styles.fill} accessible={false} />
+        <Image source={NUMBER_ART[look].front} resizeMode="cover" style={styles.fill} accessible={false} />
         <View style={styles.moon}><Text style={styles.num}>{n}</Text></View>
         <Text style={[styles.stamp, { backgroundColor: color }]}>{han}</Text>
       </Animated.View>
