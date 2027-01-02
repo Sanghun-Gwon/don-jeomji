@@ -84,7 +84,7 @@ await step('2 사주 번호', async () => {
   await waitFor(/점지받은 여섯 수/);
   return nodes().map((n) => n.text || n.desc).filter(Boolean).join(' | ').slice(0, 900);
 });
-await step('3 번호 카드', async () => {
+await step('3 결과 카드', async () => {
   await tap(/결과 카드 보내기/, { scroll: true });
   await waitFor(/사진첩에 저장/);
 });
@@ -107,7 +107,7 @@ await step('6 내 위치 판매점', async () => {
   open('stores');
   await tap(/내 위치로 찾기/, { scroll: true });
   await tap(/While using the app|앱 사용 중에만/i);
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 40; i++) {
     atSeoul();
     await sleep(1000);
     const now = nodes();
@@ -115,7 +115,6 @@ await step('6 내 위치 판매점', async () => {
     const retry = now.find((n) => has(n, /찾지 못했어요/)) && now.find((n) => has(n, /내 위치로 찾기/));
     if (retry) sh(`input tap ${retry.x} ${retry.y}`);
   }
-  console.log(sh('dumpsys location | head -60'), sh('logcat -d -v brief | grep -i -E "location" | tail -30'));
   await waitFor(/내 위치에서 .*km 안/, 5);
 });
 await step('7 네이버지도', async () => {

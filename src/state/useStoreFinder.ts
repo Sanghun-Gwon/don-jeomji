@@ -28,6 +28,17 @@ export interface StoreFinder {
   pickRegion: (r: Region) => void;
 }
 
+/** 와이파이·기지국으로 먼저 찾고, 신호가 없으면 GPS로 한 번 더 찾는다. */
+async function currentPosition(): Promise<Location.LocationObject> {
+  try {
+    return await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+  } catch (e) {
+    if (Platform.OS === 'web') throw e;
+    const recent = await Location.getLastKnownPositionAsync({ maxAge: 10 * 60 * 1000 }).catch(() => null);
+    return recent ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }));
+  }
+}
+
 /** 내 위치(또는 고른 지역)의 판매점을 길한 방향부터 찾는다. direction이 null이면 가까운 순. */
 export function useStoreFinder(direction: Cardinal | null): StoreFinder {
   const { region, setRegion } = useStore();
@@ -55,7 +66,7 @@ export function useStoreFinder(direction: Cardinal | null): StoreFinder {
         setLocate('denied');
         return;
       }
-      const { coords } = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+      const { coords } = await currentPosition();
       lastPosition = { lat: coords.latitude, lng: coords.longitude };
       setPosition(lastPosition);
       setLocate('idle');
