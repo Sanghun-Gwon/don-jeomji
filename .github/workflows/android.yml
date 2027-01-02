@@ -27,15 +27,17 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
           cache: gradle
+          # android 폴더는 아래에서 만들어지므로 잠금 파일로 캐시를 구분한다.
+          cache-dependency-path: package-lock.json
       - run: npm ci
       - run: npx expo prebuild --platform android --no-install
       # 스토어에 올리는 서명이 아니라 시험용(debug) 서명이다. x86_64는 가상 폰에서 켜 보는 데 쓴다.
-      - run: ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64
+      - run: ./gradlew :app:assembleRelease --no-daemon '-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g' -PreactNativeArchitectures=arm64-v8a,x86_64
         working-directory: android
       - run: mv android/app/build/outputs/apk/release/app-release.apk don-jeomji.apk && ls -l don-jeomji.apk
       - uses: actions/upload-artifact@v4
