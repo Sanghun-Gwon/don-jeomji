@@ -1,0 +1,90 @@
+name: 안드로이드 설치 파일
+
+# 시험용 APK를 만들고, 가상 안드로이드 폰에서 켜 본다.
+# main에 들어간 것은 Releases의 android-latest에 올려 늘 같은 주소로 받는다.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['src/**', 'assets/**', 'app.json', 'package-lock.json', 'scripts/android/**', '.github/workflows/android.yml']
+  pull_request:
+    paths: ['app.json', 'package-lock.json', 'scripts/android/**', '.github/workflows/android.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      # 스토어에 올리는 서명이 아니라 시험용(debug) 서명이다. x86_64는 가상 폰에서 켜 보는 데 쓴다.
+      - run: ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64
+        working-directory: android
+      - run: mv android/app/build/outputs/apk/release/app-release.apk don-jeomji.apk && ls -l don-jeomji.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: don-jeomji-apk
+          path: don-jeomji.apk
+          compression-level: 0
+          if-no-files-found: error
+
+  smoke:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: don-jeomji-apk
+      - name: 가상 폰 켜기
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          SDK=$ANDROID_HOME
+          IMAGE='system-images;android-35;google_apis;x86_64'
+          (yes || true) | $SDK/cmdline-tools/latest/bin/sdkmanager --install emulator platform-tools "$IMAGE" > /dev/null
+          echo no | $SDK/cmdline-tools/latest/bin/avdmanager create avd -n phone -k "$IMAGE" -d pixel_6
+          nohup $SDK/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -timezone Asia/Seoul > emulator.log 2>&1 &
+          timeout 400 $SDK/platform-tools/adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+      - run: $ANDROID_HOME/platform-tools/adb install don-jeomji.apk
+      - run: PATH=$ANDROID_HOME/platform-tools:$PATH node scripts/android/smoke.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke
+          path: smoke/
+
+  release:
+    needs: smoke
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: don-jeomji-apk
+      - run: |
+          gh release view android-latest > /dev/null 2>&1 || gh release create android-latest --prerelease --target main --title '안드로이드 시험판' --notes '시험용 설치 파일입니다. 안드로이드 폰에서 don-jeomji.apk를 받아 여세요.'
+          gh release upload android-latest don-jeomji.apk --clobber

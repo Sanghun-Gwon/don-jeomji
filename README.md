@@ -14,6 +14,12 @@ npm test                # 도메인 로직 테스트 (vitest)
 npm run typecheck
 ```
 
+## 안드로이드 시험용 설치 파일
+
+- `.github/workflows/android.yml`이 main에 합칠 때마다 APK를 만들어 [android-latest](https://github.com/Sanghun-Gwon/don-jeomji/releases/tag/android-latest)에 올립니다. Expo 계정이나 안드로이드 스튜디오가 없어도 됩니다.
+- 올리기 전에 가상 안드로이드 폰에서 `scripts/android/smoke.mjs`로 사주 번호, 결과 카드 저장·보내기, 위치, 지도, 알림을 눌러 봅니다. 화면은 실행 기록의 `smoke` 묶음에 남습니다.
+- 시험용(debug) 서명이라 플레이스토어에는 올릴 수 없습니다. 스토어용은 서명 열쇠를 따로 만들어야 하고, 그때는 시험판을 지우고 새로 깔아야 합니다.
+
 ## 구조
 
 - `src/app/` 화면 (Expo Router): `choose` 점법 고르기(홈) → `input` 생년월일시(사주를 처음 고를 때만) → `saju` 이번 주 번호 / `birthday` 생일 월·일(사주를 넣었으면 묻지 않음) → `star` 이번 주 별자리 번호, `tarot` 카드 석 장 고르기(입력 없음)와 이번 주 타로 번호, `coin` 엽전 던지기(입력 없이 바로 번호), `stores` 명당, `history` 기록한 번호와 당첨 확인
