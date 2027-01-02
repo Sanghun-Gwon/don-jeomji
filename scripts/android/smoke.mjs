@@ -45,6 +45,8 @@ async function tap(re, { scroll = false, seconds } = {}) {
   await sleep(900);
 }
 const shot = (name) => writeFileSync(`smoke/${name}.png`, adb('exec-out', 'screencap', '-p'));
+/** 가상 폰을 서울시청에 둔다. 위치를 묻는 동안 새 신호가 와야 잡힌다. */
+const atSeoul = () => adb('emu', 'geo', 'fix', '126.9780', '37.5665');
 const open = (path) => sh(`am start -W -a android.intent.action.VIEW -d donjeomji://${path} ${PKG}`);
 
 async function step(name, run) {
@@ -61,7 +63,6 @@ async function step(name, run) {
 
 mkdirSync('smoke', { recursive: true });
 sh('logcat -c');
-adb('emu', 'geo', 'fix', '126.9780', '37.5665');
 
 await step('1 첫 화면', async () => {
   sh(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`);
@@ -106,7 +107,16 @@ await step('6 내 위치 판매점', async () => {
   open('stores');
   await tap(/내 위치로 찾기/, { scroll: true });
   await tap(/While using the app|앱 사용 중에만/i);
-  await waitFor(/내 위치에서 .*km 안/, 30);
+  for (let i = 0; i < 20; i++) {
+    atSeoul();
+    await sleep(1000);
+    const now = nodes();
+    if (now.some((n) => has(n, /내 위치에서 .*km 안/))) return;
+    const retry = now.find((n) => has(n, /찾지 못했어요/)) && now.find((n) => has(n, /내 위치로 찾기/));
+    if (retry) sh(`input tap ${retry.x} ${retry.y}`);
+  }
+  console.log(sh('dumpsys location | head -60'), sh('logcat -d -v brief | grep -i -E "location" | tail -30'));
+  await waitFor(/내 위치에서 .*km 안/, 5);
 });
 await step('7 네이버지도', async () => {
   await tap(/네이버지도로 보기/, { scroll: true });
@@ -117,7 +127,8 @@ await step('7 네이버지도', async () => {
 });
 await step('8 추첨일 알림', async () => {
   open('history');
-  await tap(/^추첨일 알림$/, { scroll: true });
+  await tap(/^켜기$/);
+  await sleep(1500);
   const ask = nodes().find((n) => /^(Allow|허용)$/i.test(n.text));
   if (ask) sh(`input tap ${ask.x} ${ask.y}`);
   await waitFor(/켜짐/);
