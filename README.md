@@ -14,6 +14,12 @@ npm test                # 도메인 로직 테스트 (vitest)
 npm run typecheck
 ```
 
+## 안드로이드 시험용 설치 파일
+
+- `.github/workflows/android.yml`이 main에 합칠 때마다 APK를 만들어 [android-latest](https://github.com/Sanghun-Gwon/don-jeomji/releases/tag/android-latest)에 올립니다. Expo 계정이나 안드로이드 스튜디오가 없어도 됩니다.
+- 올리기 전에 가상 안드로이드 폰에서 `scripts/android/smoke.mjs`로 사주 번호, 결과 카드 저장·보내기, 위치, 지도, 알림을 눌러 봅니다. 화면은 실행 기록의 `smoke` 묶음에 남습니다.
+- 시험용(debug) 서명이라 플레이스토어에는 올릴 수 없습니다. 스토어용은 서명 열쇠를 따로 만들어야 하고, 그때는 시험판을 지우고 새로 깔아야 합니다.
+
 ## 구조
 
 - `src/app/` 화면 (Expo Router): `choose` 점법 고르기(홈) → `input` 생년월일시(사주를 처음 고를 때만) → `saju` 이번 주 번호 / `birthday` 생일 월·일(사주를 넣었으면 묻지 않음) → `star` 이번 주 별자리 번호, `tarot` 카드 석 장 고르기(입력 없음)와 이번 주 타로 번호, `coin` 엽전 던지기(입력 없이 바로 번호), `stores` 명당, `history` 기록한 번호와 당첨 확인
@@ -69,5 +75,5 @@ npm run typecheck
 
 - 번호 화면의 "기록하기"로 담은 번호만 기기에 저장합니다. 기기를 바꾸거나 앱을 지우면 사라집니다.
 - `src/data/draws.json`: 제1250회부터의 당첨번호와 1~3등 당첨금. `.github/workflows/draws.yml`이 매주 토요일 밤 동행복권에서 받아 main에 커밋합니다. 손으로 받으려면 `npm run draws:update`.
-- 앱은 들어 있는 파일에 없는 회차만 GitHub의 같은 파일에서 받습니다 (`src/state/useDraws.ts`의 주소). 기록한 번호는 보내지 않습니다.
+- 앱은 들어 있는 파일에 없는 회차만 `https://don-jeomji.vercel.app/draws.json`에서 받습니다. 이 주소는 `vercel.json`에서 GitHub의 같은 파일로 이어 두었고, 파일을 옮기면 그 연결만 바꿉니다 (설치된 앱은 그대로). 기록한 번호는 보내지 않습니다.
 - 추첨일 알림은 매주 토요일 21시 40분에 휴대폰이 스스로 띄우는 예약 알림입니다 (`src/state/drawAlarm.ts`). 웹에는 없고, 설치용 빌드에서 확인해야 합니다.

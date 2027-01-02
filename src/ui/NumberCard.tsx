@@ -38,7 +38,7 @@ export function NumberCard({
       accessibilityLabel={open ? `${n}번, ${TAG_NAME[han] ?? `${han} 기운`}` : `${index + 1}번째 카드 열기`}
       style={styles.wrap}
     >
-      <Animated.View style={[styles.face, styles.back, { transform: [{ perspective: 800 }, { rotateY: back }] }]}>
+      <Animated.View style={[styles.face, { transform: [{ perspective: 800 }, { rotateY: back }] }]}>
         <Image source={NUMBER_ART[look].back} resizeMode="cover" style={styles.fill} accessible={false} />
         <Text style={[styles.backText, look !== 'saju' && { color: TONE.star.muted }]}>눌러서 열기</Text>
       </Animated.View>
@@ -60,8 +60,8 @@ const styles = StyleSheet.create({
   },
   face: { ...StyleSheet.absoluteFill, borderRadius: 10, backfaceVisibility: 'hidden', overflow: 'hidden', alignItems: 'center' },
   fill: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
-  back: { justifyContent: 'flex-end', paddingBottom: 15 },
-  backText: { fontFamily: F.body, fontSize: 13, color: C.muted },
+  // 면에 안쪽 여백을 주면 안드로이드에서 그림의 위아래가 잘린다. 글자를 따로 띄운다.
+  backText: { position: 'absolute', bottom: 15, fontFamily: F.body, fontSize: 13, color: C.muted },
   // 그림 속 달의 가운데(위에서 43%)
   moon: { position: 'absolute', top: '23%', height: '40%', left: 0, right: 0, alignItems: 'center', justifyContent: 'center' },
   num: { fontFamily: F.title, fontSize: 46, lineHeight: 52, color: '#33201c' },
