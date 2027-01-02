@@ -95,12 +95,6 @@ jobs:
           name: smoke
           path: smoke/
 
-      - name: 임시, 화면을 기록에 남기기
-        if: always()
-        run: |
-          sudo apt-get install -y -qq imagemagick > /dev/null 2>&1
-          for f in smoke/*.png; do convert "$f" -resize 360x -quality 60 /tmp/s.jpg && echo "IMG $(basename "$f") $(base64 -w0 /tmp/s.jpg)"; done
-
   release:
     needs: smoke
     if: github.ref == 'refs/heads/main'
