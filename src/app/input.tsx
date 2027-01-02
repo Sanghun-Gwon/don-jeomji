@@ -6,6 +6,7 @@ import { validateBirthInput } from '@/domain/saju/calcSaju';
 import type { BirthInput } from '@/domain/types';
 import { useStore } from '@/state/store';
 import { Coin, CoinOutline } from '@/ui/Coin';
+import { ForgetBirth } from '@/ui/ForgetBirth';
 import { Paper } from '@/ui/Paper';
 import { Screen } from '@/ui/Screen';
 import { C, F } from '@/ui/theme';
@@ -151,6 +152,7 @@ export default function InputScreen() {
         <CoinOutline size={20} color={C.night} stroke={3} />
         <Text style={styles.ctaText}>점지받기</Text>
       </Pressable>
+      <ForgetBirth tone="saju" />
     </Screen>
   );
 }

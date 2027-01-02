@@ -6,6 +6,7 @@ import { isMonthDay, sunSign, ZODIAC_ELEMENT_LABEL } from '@/domain/zodiac/sunSi
 import { useStore } from '@/state/store';
 import { useStar } from '@/state/useStar';
 import { Coin } from '@/ui/Coin';
+import { ForgetBirth } from '@/ui/ForgetBirth';
 import { Paper } from '@/ui/Paper';
 import { Screen } from '@/ui/Screen';
 import { StarGlyph } from '@/ui/StarArt';
@@ -73,6 +74,7 @@ export default function BirthdayScreen() {
       <Pressable onPress={submit} accessibilityRole="button" style={styles.cta}>
         <Text style={styles.ctaText}>별에게 점지받기</Text>
       </Pressable>
+      <ForgetBirth tone="star" />
     </Screen>
   );
 }

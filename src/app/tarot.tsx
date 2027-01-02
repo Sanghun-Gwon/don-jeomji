@@ -21,6 +21,9 @@ import { AutoNote, CardActions, Disclaimer, StoreLink } from '@/ui/WeekParts';
 
 const CLOSED = [false, false, false, false, false, false];
 
+/** 카드에서 꺼낸 수는 타로 색, 나머지는 오행 색 */
+const stampColor = (r: TarotWeekly, n: number) => (r.own.includes(n) ? TAROT_INK : ELEMENT_COLOR[numberToElement(n)]);
+
 /** 타로: 엎어 놓은 22장에서 석 장을 고르면 그 카드로 이번 주 번호를 준다. 고른 카드는 한 주 동안 그대로다. */
 export default function TarotHome() {
   const { week, updateWeek } = useStore();
@@ -86,14 +89,13 @@ export default function TarotHome() {
               <View key={from} style={styles.gridRow}>
                 {result.numbers.slice(from, from + 3).map((n, j) => {
                   const i = from + j;
-                  const own = result.own.includes(n);
                   return (
                     <NumberCard
                       key={`${variation}-${n}`}
                       look="tarot"
                       n={n}
                       han={result.tags[i]}
-                      color={own ? TAROT_INK : ELEMENT_COLOR[numberToElement(n)]}
+                      color={stampColor(result, n)}
                       open={opened[i]}
                       index={i}
                       onToggle={() => setOpened(opened.map((o, k) => (k === i ? !o : o)))}
@@ -109,6 +111,13 @@ export default function TarotHome() {
             round={info.round}
             numbers={result.numbers}
             variation={variation}
+            share={{
+              tags: result.tags,
+              colors: result.numbers.map((n) => stampColor(result, n)),
+              label: `이번 주 · ${result.cards[2].name}`,
+              headline: result.cards[2].lines[2],
+              cards: result.cards,
+            }}
             onOpenAll={() => setOpened(opened.map(() => true))}
             onNext={nextCombo}
           />

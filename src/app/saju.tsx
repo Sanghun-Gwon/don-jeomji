@@ -108,6 +108,12 @@ export default function SajuHome() {
             round={info.round}
             numbers={result.lotto.numbers}
             variation={variation}
+            share={{
+              tags: result.lotto.numbers.map((n) => ELEMENT_HAN[numberToElement(n)]),
+              colors: result.lotto.numbers.map((n) => ELEMENT_COLOR[numberToElement(n)]),
+              label: '이번 주 점괘',
+              headline: result.headline,
+            }}
             onOpenAll={() => setOpened(opened.map(() => true))}
             onNext={nextCombo}
           />

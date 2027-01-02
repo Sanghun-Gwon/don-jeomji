@@ -7,6 +7,8 @@ import type { NumberRecord } from '@/domain/records/records';
 import { SALES_CLOSE_HOUR } from '@/domain/weekly/round';
 import { MAX_VARIATIONS } from '@/domain/weekly/sajuWeekly';
 import { useStore } from '@/state/store';
+import type { ShareReading } from './shareCard';
+import { ShareSheet } from './ShareSheet';
 import { C, F, TONE, type MethodTone } from './theme';
 
 /** 점법 홈(사주, 별자리, 타로)이 함께 쓰는 조각. 색만 점법의 톤을 따른다. */
@@ -24,9 +26,11 @@ export function Chip({ text, color, tone }: { text: string; color?: string; tone
 }
 
 export function CardActions({
-  numbers, round, method, variation, onOpenAll, onNext, nextText = '다른 조합', busy = false, tone,
+  numbers, round, method, variation, share, onOpenAll, onNext, nextText = '다른 조합', busy = false, tone,
 }: {
   numbers: number[]; round: number; method: NumberRecord['method']; variation: number; onNext: () => void; tone: MethodTone;
+  /** 공유용 카드에 번호와 함께 담을 것 */
+  share: ShareReading;
   /** 없으면 '모두 열기' 단추를 두지 않는다 */
   onOpenAll?: () => void;
   nextText?: string;
@@ -38,6 +42,7 @@ export function CardActions({
   const record: NumberRecord = { round, method, numbers };
   const recorded = isRecorded(record);
   const text = numbers.join(' ');
+  const [sharing, setSharing] = useState(false);
   const [copied, setCopied] = useState(false);
   useEffect(() => setCopied(false), [text]);
 
@@ -79,6 +84,21 @@ export function CardActions({
           <Text style={styles.toHistoryText}>추첨이 끝나면 기록에서 당첨을 확인해요 ›</Text>
         </Pressable>
       )}
+      <View style={styles.actions}>
+        <Pressable
+          onPress={() => {
+            // 그림에 번호가 다 보이므로 닫힌 카드도 함께 연다.
+            onOpenAll?.();
+            setSharing(true);
+          }}
+          disabled={busy}
+          accessibilityRole="button"
+          style={line}
+        >
+          <Text style={styles.btnText}>결과 카드 보내기 · 저장</Text>
+        </Pressable>
+      </View>
+      {sharing && <ShareSheet content={{ ...share, method, round, numbers }} onClose={() => setSharing(false)} />}
       <View style={styles.actions}>
         <Pressable
           onPress={() => Linking.openURL(DHLOTTERY_URL)}
