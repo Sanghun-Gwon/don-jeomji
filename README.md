@@ -75,5 +75,5 @@ npm run typecheck
 
 - 번호 화면의 "기록하기"로 담은 번호만 기기에 저장합니다. 기기를 바꾸거나 앱을 지우면 사라집니다.
 - `src/data/draws.json`: 제1250회부터의 당첨번호와 1~3등 당첨금. `.github/workflows/draws.yml`이 매주 토요일 밤 동행복권에서 받아 main에 커밋합니다. 손으로 받으려면 `npm run draws:update`.
-- 앱은 들어 있는 파일에 없는 회차만 GitHub의 같은 파일에서 받습니다 (`src/state/useDraws.ts`의 주소). 기록한 번호는 보내지 않습니다.
+- 앱은 들어 있는 파일에 없는 회차만 `https://don-jeomji.vercel.app/draws.json`에서 받습니다. 이 주소는 `vercel.json`에서 GitHub의 같은 파일로 이어 두었고, 파일을 옮기면 그 연결만 바꿉니다 (설치된 앱은 그대로). 기록한 번호는 보내지 않습니다.
 - 추첨일 알림은 매주 토요일 21시 40분에 휴대폰이 스스로 띄우는 예약 알림입니다 (`src/state/drawAlarm.ts`). 웹에는 없고, 설치용 빌드에서 확인해야 합니다.
